@@ -1,0 +1,154 @@
+// Package httpserver declares the route tree — the ONLY place routes live (spec 03 §1.1).
+package httpserver
+
+import (
+	"net/http"
+
+	"github.com/go-chi/chi/v5"
+	chimw "github.com/go-chi/chi/v5/middleware"
+	"golang.org/x/time/rate"
+
+	"vitbuddy/backend/internal/academics"
+	"vitbuddy/backend/internal/auth"
+	"vitbuddy/backend/internal/authz"
+	"vitbuddy/backend/internal/food"
+	"vitbuddy/backend/internal/httpserver/middleware"
+	"vitbuddy/backend/internal/notifications"
+	"vitbuddy/backend/internal/payments"
+	"vitbuddy/backend/internal/social"
+)
+
+type Deps struct {
+	AuthHandler      *auth.Handler
+	FoodHandler      *food.Handler
+	PaymentsHandler  *payments.Handler
+	NotifHandler     *notifications.Handler
+	AcademicsHandler *academics.Handler
+	SocialHandler    *social.Handler
+	Verifier         middleware.TokenVerifier
+	Banned           *middleware.BannedSet
+}
+
+func NewRouter(d Deps) http.Handler {
+	r := chi.NewRouter()
+	r.Use(chimw.RequestID)
+	r.Use(chimw.RealIP)
+	r.Use(middleware.Logger)
+	r.Use(chimw.Recoverer)
+	r.Use(middleware.IPRateLimit(rate.Limit(5), 300)) // ~300/min per IP
+
+	r.Get("/healthz", func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(`{"ok":true}`))
+	})
+
+	r.Route("/api/v1", func(r chi.Router) {
+		// Public
+		r.Post("/auth/register", d.AuthHandler.Register)
+		r.Post("/auth/verify-otp", d.AuthHandler.VerifyOTP)
+		r.Post("/auth/resend-otp", d.AuthHandler.ResendOTP)
+		r.Post("/auth/login", d.AuthHandler.Login)
+		r.Post("/auth/refresh", d.AuthHandler.Refresh)
+		r.Post("/auth/forgot-password", d.AuthHandler.ForgotPassword)
+		r.Post("/auth/reset-password", d.AuthHandler.ResetPassword)
+
+		// Payment webhook — public, HMAC-gated (spec 03 §8.4)
+		r.Post("/webhooks/razorpay", d.PaymentsHandler.Webhook)
+
+		// Authenticated (any verified user)
+		r.Group(func(r chi.Router) {
+			r.Use(middleware.Auth(d.Verifier, d.Banned))
+			r.Post("/auth/logout", d.AuthHandler.Logout)
+			r.Get("/me", d.AuthHandler.Me)
+			r.Put("/me/profile", d.AuthHandler.SaveProfile)
+			r.Put("/me/devices/fcm", d.AuthHandler.SetFCM)
+			r.Put("/me/password", d.AuthHandler.ChangePassword)
+			r.Post("/me/gate-credential/rotate", d.AuthHandler.RotateGate)
+			r.Get("/me/notifications", d.NotifHandler.List)
+			r.Post("/me/notifications/read", d.NotifHandler.MarkRead)
+
+			// Food — student (spec 04 §4)
+			r.Get("/vendors", d.FoodHandler.ListVendors)
+			r.Get("/vendors/{vendorID}", d.FoodHandler.VendorMenu)
+			r.Post("/group-carts", d.FoodHandler.CreateGroupCart)
+			r.Post("/group-carts/join", d.FoodHandler.JoinGroupCart)
+			r.Get("/group-carts/{cartID}", d.FoodHandler.GetGroupCart)
+			r.Post("/group-carts/{cartID}/items", d.FoodHandler.AddGroupCartItem)
+			r.Delete("/group-carts/{cartID}/items/{itemID}", d.FoodHandler.RemoveGroupCartItem)
+			r.Post("/group-carts/{cartID}/lock", d.FoodHandler.LockGroupCart)
+			r.Post("/orders", d.FoodHandler.CreateOrder)
+			r.Get("/orders", d.FoodHandler.ListOrders)
+			r.Get("/orders/{orderID}", d.FoodHandler.GetOrder)
+			r.Post("/orders/{orderID}/cancel", d.FoodHandler.CancelOrder)
+			r.Get("/orders/{orderID}/events", d.FoodHandler.OrderEvents)
+			r.Post("/payments/verify", d.PaymentsHandler.Verify)
+
+			// Announcements (spec 04 §6)
+			r.Get("/announcements", d.SocialHandler.ListAnnouncements)
+			r.Post("/announcements", d.SocialHandler.CreateAnnouncement)
+			r.Get("/announcements/{annID}", d.SocialHandler.GetAnnouncement)
+			r.Put("/announcements/{annID}", d.SocialHandler.UpdateAnnouncement)
+			r.Delete("/announcements/{annID}", d.SocialHandler.DeleteAnnouncement)
+			r.Post("/announcements/{annID}/register", d.SocialHandler.Register)
+			r.Delete("/announcements/{annID}/register", d.SocialHandler.Unregister)
+			r.Get("/announcements/{annID}/registrations", d.SocialHandler.Registrations)
+			r.Get("/clubs", d.SocialHandler.Clubs)
+
+			// Community (spec 04 §7)
+			r.Get("/posts", d.SocialHandler.ListPosts)
+			r.Post("/posts", d.SocialHandler.CreatePost)
+			r.Get("/posts/{postID}", d.SocialHandler.GetPost)
+			r.Put("/posts/{postID}", d.SocialHandler.UpdatePost)
+			r.Delete("/posts/{postID}", d.SocialHandler.DeletePost)
+			r.Get("/posts/{postID}/comments", d.SocialHandler.ListComments)
+			r.Post("/posts/{postID}/comments", d.SocialHandler.AddComment)
+			r.Delete("/comments/{commentID}", d.SocialHandler.DeleteComment)
+			r.Put("/votes", d.SocialHandler.Vote)
+
+			// Academics (spec 04 §8)
+			r.Get("/slots", d.AcademicsHandler.Slots)
+			r.Get("/courses", d.AcademicsHandler.Courses)
+			r.Post("/courses", d.AcademicsHandler.CreateCourse)
+			r.Put("/courses/{courseID}", d.AcademicsHandler.UpdateCourse)
+			r.Delete("/courses/{courseID}", d.AcademicsHandler.DeleteCourse)
+			r.Get("/timetable", d.AcademicsHandler.Timetable)
+			r.Post("/attendance/logs", d.AcademicsHandler.LogAttendance)
+			r.Get("/attendance/summary", d.AcademicsHandler.AttendanceSummary)
+			r.Get("/marks/{courseID}", d.AcademicsHandler.Marks)
+			r.Put("/marks/{courseID}", d.AcademicsHandler.PutMarks)
+			r.Get("/marks/{courseID}/target", d.AcademicsHandler.Target)
+			r.Get("/gpa", d.AcademicsHandler.Gpa)
+			r.Put("/gpa/records", d.AcademicsHandler.PutGpa)
+			r.Post("/gpa/what-if", d.AcademicsHandler.WhatIf)
+
+			// Food — merchant (spec 04 §5); vendor-scope checked in handlers
+			r.Group(func(r chi.Router) {
+				r.Use(middleware.RequireRole(authz.RoleMerchant))
+				r.Post("/scan/gate", d.AuthHandler.ScanGate)
+				r.Get("/vendors/{vendorID}/dashboard", d.FoodHandler.Dashboard)
+				r.Put("/vendors/{vendorID}/open", d.FoodHandler.SetOpen)
+				r.Post("/vendors/{vendorID}/categories", d.FoodHandler.CreateCategory)
+				r.Post("/vendors/{vendorID}/items", d.FoodHandler.CreateItem)
+				r.Put("/vendors/{vendorID}/items/{itemID}", d.FoodHandler.UpdateItem)
+				r.Delete("/vendors/{vendorID}/items/{itemID}", d.FoodHandler.DeleteItem)
+				r.Put("/vendors/{vendorID}/items/{itemID}/availability", d.FoodHandler.SetAvailability)
+				r.Get("/vendors/{vendorID}/orders", d.FoodHandler.VendorQueue)
+				r.Post("/vendors/{vendorID}/orders/{orderID}/transition", d.FoodHandler.Transition)
+				r.Post("/vendors/{vendorID}/scan-order", d.FoodHandler.ScanOrder)
+			})
+
+			// Admin (spec 04 §11.11, §11.13)
+			r.Group(func(r chi.Router) {
+				r.Use(middleware.RequireRole(authz.RoleAdmin))
+				r.Post("/admin/vendors", d.FoodHandler.AdminCreateVendor)
+				r.Put("/admin/vendors/{vendorID}", d.FoodHandler.AdminUpdateVendor)
+				r.Post("/admin/roles", d.AuthHandler.GrantRole)
+				r.Delete("/admin/roles", d.AuthHandler.RevokeRole)
+				r.Post("/admin/clubs", d.SocialHandler.AdminCreateClub)
+				r.Put("/admin/clubs/{clubID}", d.SocialHandler.AdminUpdateClub)
+			})
+		})
+	})
+
+	return r
+}

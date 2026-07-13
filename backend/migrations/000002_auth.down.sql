@@ -1,0 +1,13 @@
+DROP TABLE IF EXISTS rate_limit_counters;
+DROP TABLE IF EXISTS idempotency_keys;
+DROP TABLE IF EXISTS gate_credentials;
+DROP TABLE IF EXISTS user_roles;
+DROP TABLE IF EXISTS roles;
+DROP TABLE IF EXISTS refresh_tokens;
+DROP TABLE IF EXISTS user_devices;
+DROP TABLE IF EXISTS otp_verifications;
+DROP TABLE IF EXISTS student_profiles;
+DROP TABLE IF EXISTS users;
+DROP TYPE IF EXISTS otp_purpose;
+DROP TYPE IF EXISTS mess_type;
+DROP TYPE IF EXISTS user_status;

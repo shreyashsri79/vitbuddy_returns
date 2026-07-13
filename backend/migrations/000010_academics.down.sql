@@ -1,0 +1,16 @@
+DROP TABLE IF EXISTS payouts;
+DROP TABLE IF EXISTS wallet_ledger;
+DROP TYPE IF EXISTS ledger_entry_type;
+DROP TABLE IF EXISTS wallets;
+ALTER TABLE payments DROP CONSTRAINT IF EXISTS fk_payments_material_purchase;
+DROP TABLE IF EXISTS material_purchases;
+DROP TABLE IF EXISTS course_materials;
+DROP TYPE IF EXISTS material_status;
+DROP TYPE IF EXISTS material_tier;
+DROP TYPE IF EXISTS material_category;
+DROP TABLE IF EXISTS semester_records;
+DROP TABLE IF EXISTS mark_entries;
+DROP TABLE IF EXISTS attendance_logs;
+DROP TYPE IF EXISTS attendance_mark;
+DROP TABLE IF EXISTS user_courses;
+DROP TABLE IF EXISTS slot_definitions;

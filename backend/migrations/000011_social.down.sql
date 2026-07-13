@@ -1,0 +1,14 @@
+DROP TRIGGER IF EXISTS trg_comment_count ON comments;
+DROP FUNCTION IF EXISTS adjust_comment_count;
+DROP TRIGGER IF EXISTS trg_votes_score ON votes;
+DROP FUNCTION IF EXISTS recompute_vote_score;
+DROP TABLE IF EXISTS votes;
+DROP TYPE IF EXISTS votable_type;
+DROP TABLE IF EXISTS comments;
+DROP TABLE IF EXISTS community_posts;
+DROP TYPE IF EXISTS post_type;
+DROP TABLE IF EXISTS event_registrations;
+DROP TABLE IF EXISTS announcements;
+DROP TYPE IF EXISTS event_mode;
+DROP TYPE IF EXISTS announcement_category;
+DROP TABLE IF EXISTS clubs;
