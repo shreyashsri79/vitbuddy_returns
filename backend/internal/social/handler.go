@@ -147,6 +147,7 @@ func (h *Handler) Clubs(w http.ResponseWriter, r *http.Request) {
 type clubReq struct {
 	Name        string  `json:"name" validate:"required"`
 	Description *string `json:"description"`
+	LogoKey     *string `json:"logo_key"`
 	IsActive    *bool   `json:"is_active"`
 }
 
@@ -156,7 +157,7 @@ func (h *Handler) AdminCreateClub(w http.ResponseWriter, r *http.Request) {
 		respond.Error(w, err)
 		return
 	}
-	id, err := h.svc.repo.CreateClub(r.Context(), req.Name, req.Description)
+	id, err := h.svc.repo.CreateClub(r.Context(), req.Name, req.Description, req.LogoKey)
 	if err != nil {
 		respond.Error(w, apperr.Wrap(apperr.Conflict, "Club name already exists", err))
 		return
@@ -174,7 +175,7 @@ func (h *Handler) AdminUpdateClub(w http.ResponseWriter, r *http.Request) {
 	if req.IsActive != nil {
 		active = *req.IsActive
 	}
-	if err := h.svc.repo.UpdateClub(r.Context(), chi.URLParam(r, "clubID"), req.Name, req.Description, active); err != nil {
+	if err := h.svc.repo.UpdateClub(r.Context(), chi.URLParam(r, "clubID"), req.Name, req.Description, req.LogoKey, active); err != nil {
 		respond.Error(w, err)
 		return
 	}

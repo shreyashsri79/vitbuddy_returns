@@ -17,7 +17,10 @@ type Club struct {
 	ID          string  `json:"id"`
 	Name        string  `json:"name"`
 	Description *string `json:"description"`
-	IsActive    bool    `json:"is_active"`
+	// Spec 04 §6.1 says logo_url; storage presign (04 §3.1) isn't built yet,
+	// so the raw object key is exposed until then — flagged, not improvised.
+	LogoKey  *string `json:"logo_key"`
+	IsActive bool    `json:"is_active"`
 }
 
 type EventBlock struct {
@@ -36,6 +39,7 @@ type Announcement struct {
 	Category     string      `json:"category"`
 	Title        string      `json:"title"`
 	Body         string      `json:"body"`
+	ImageKey     *string     `json:"image_key"`
 	EventMode    string      `json:"event_mode"`
 	Event        *EventBlock `json:"event,omitempty"`
 	MyRegistered bool        `json:"my_registered"`
@@ -47,6 +51,7 @@ type announcementReq struct {
 	Category  string  `json:"category" validate:"required,oneof=clubs_events academics festivals official"`
 	Title     string  `json:"title" validate:"required"`
 	Body      string  `json:"body" validate:"required"`
+	ImageKey  *string `json:"image_key"`
 	EventMode string  `json:"event_mode" validate:"omitempty,oneof=none free_register paid_external"`
 	Event     *struct {
 		StartsAt             *time.Time `json:"starts_at"`

@@ -25,12 +25,17 @@ const (
 )
 
 type Service struct {
-	repo    *Repo
-	tokens  *TokenIssuer
-	mail    mailer.Mailer
-	domains []string
-	regNoRe *regexp.Regexp
+	repo      *Repo
+	tokens    *TokenIssuer
+	mail      mailer.Mailer
+	domains   []string
+	regNoRe   *regexp.Regexp
+	otpBypass bool
 }
+
+// SetOTPBypass makes VerifyOTP/ResetPassword accept any code (dev only,
+// CC_OTP_BYPASS — spec 02 §1.4). Dies when Google sign-in replaces OTP.
+func (s *Service) SetOTPBypass(v bool) { s.otpBypass = v }
 
 func NewService(repo *Repo, tokens *TokenIssuer, mail mailer.Mailer, domains []string, regNoPattern string) *Service {
 	return &Service{
@@ -164,7 +169,7 @@ func (s *Service) VerifyOTP(ctx context.Context, req verifyOTPReq) (*SessionDTO,
 		_ = s.repo.ConsumeOTP(ctx, otp.ID)
 		return nil, apperr.New(apperr.RateLimited, "Too many attempts; request a new code")
 	}
-	if subtle.ConstantTimeCompare([]byte(sha256hex(req.Code)), []byte(otp.CodeHash)) != 1 {
+	if !s.otpBypass && subtle.ConstantTimeCompare([]byte(sha256hex(req.Code)), []byte(otp.CodeHash)) != 1 {
 		_ = s.repo.BumpOTPAttempts(ctx, otp.ID)
 		return nil, apperr.New(apperr.OTPInvalid, "Wrong or expired code")
 	}
@@ -352,7 +357,7 @@ func (s *Service) ResetPassword(ctx context.Context, req resetReq) error {
 		_ = s.repo.ConsumeOTP(ctx, otp.ID)
 		return apperr.New(apperr.RateLimited, "Too many attempts; request a new code")
 	}
-	if subtle.ConstantTimeCompare([]byte(sha256hex(req.Code)), []byte(otp.CodeHash)) != 1 {
+	if !s.otpBypass && subtle.ConstantTimeCompare([]byte(sha256hex(req.Code)), []byte(otp.CodeHash)) != 1 {
 		_ = s.repo.BumpOTPAttempts(ctx, otp.ID)
 		return apperr.New(apperr.OTPInvalid, "Wrong or expired code")
 	}

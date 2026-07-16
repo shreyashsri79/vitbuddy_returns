@@ -17,8 +17,9 @@ type Config struct {
 	DatabaseURL           string   `envconfig:"DATABASE_URL" required:"true"`
 	JWTPrivateKey         string   `envconfig:"JWT_PRIVATE_KEY"` // base64 raw ed25519 seed (32 bytes)
 	JWTPublicKey          string   `envconfig:"JWT_PUBLIC_KEY"`  // base64 raw ed25519 public key
-	AllowedEmailDomains   []string `envconfig:"ALLOWED_EMAIL_DOMAINS" default:"vitstudent.ac.in"`
-	RegNoPattern          string   `envconfig:"REG_NO_PATTERN" default:"^[0-9]{2}[A-Z]{3}[0-9]{4}$"`
+	AllowedEmailDomains   []string `envconfig:"ALLOWED_EMAIL_DOMAINS" default:"vitbhopal.ac.in"`
+	RegNoPattern          string   `envconfig:"REG_NO_PATTERN" default:"^[0-9]{2}[A-Z]{3}[0-9]{5}$"`
+	OTPBypass             bool     `envconfig:"OTP_BYPASS" default:"false"` // dev: any OTP code accepted (spec 02 §1.4)
 	RazorpayKeyID         string   `envconfig:"RAZORPAY_KEY_ID" default:"rzp_test_dev"`
 	RazorpayKeySecret     string   `envconfig:"RAZORPAY_KEY_SECRET" default:"dev_secret"`
 	RazorpayWebhookSecret string   `envconfig:"RAZORPAY_WEBHOOK_SECRET" default:"dev_webhook"`
@@ -27,6 +28,20 @@ type Config struct {
 	SMTPPass              string   `envconfig:"SMTP_PASS"`
 	MailFrom              string   `envconfig:"MAIL_FROM" default:"noreply@vitbuddy.app"`
 	CampusTZ              string   `envconfig:"CAMPUS_TZ" default:"Asia/Kolkata"`
+	// Browser origins allowed by CORS (spec 02 §3.3). "prefix*" entries do
+	// prefix matching; defaults cover Flutter web dev's random localhost ports.
+	CORSAllowedOrigins []string `envconfig:"CORS_ALLOWED_ORIGINS" default:"http://localhost:*,http://127.0.0.1:*"`
+	PlatformFeePct     int      `envconfig:"PLATFORM_FEE_PCT" default:"10"` // materials commission
+
+	// Object storage (spec 03 §2, 00 stack). Defaults point at the
+	// docker-compose MinIO; set real values outside dev.
+	S3Endpoint       string `envconfig:"S3_ENDPOINT" default:"http://localhost:9000"` // empty = real AWS
+	S3PublicEndpoint string `envconfig:"S3_PUBLIC_ENDPOINT"`                          // presigned-URL host as clients see it; empty = same as S3Endpoint
+	S3Region         string `envconfig:"S3_REGION" default:"ap-south-1"`
+	S3Bucket         string `envconfig:"S3_BUCKET" default:"vitbuddy-public"`
+	S3PrivateBucket  string `envconfig:"S3_PRIVATE_BUCKET" default:"vitbuddy-private"` // paid materials
+	S3AccessKey      string `envconfig:"S3_ACCESS_KEY" default:"minioadmin"`
+	S3SecretKey      string `envconfig:"S3_SECRET_KEY" default:"minioadmin"`
 
 	// Derived, not from env.
 	Ed25519Private ed25519.PrivateKey `ignored:"true"`

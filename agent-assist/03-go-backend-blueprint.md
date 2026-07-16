@@ -97,18 +97,23 @@ type Config struct {
     DatabaseURL         string   `required:"true"`
     JWTPrivateKey       string   `required:"true"`               // base64 PEM Ed25519
     JWTPublicKey        string   `required:"true"`
-    AllowedEmailDomains []string `default:"vitstudent.ac.in"`
-    RegNoPattern        string   `default:"^[0-9]{2}[A-Z]{3}[0-9]{4}$"`
+    AllowedEmailDomains []string `default:"vitbhopal.ac.in"`
+    RegNoPattern        string   `default:"^[0-9]{2}[A-Z]{3}[0-9]{5}$"`
     RazorpayKeyID       string   `required:"true"`
     RazorpayKeySecret   string   `required:"true"`
     RazorpayWebhookSecret string `required:"true"`
-    S3Bucket            string   `required:"true"`
-    S3PrivateBucket     string   `required:"true"`               // paid materials
+    S3Endpoint          string   `default:"http://localhost:9000"` // MinIO in dev; empty = real AWS
+    S3PublicEndpoint    string   // presigned-URL host as clients see it; empty = S3Endpoint. Needed when the server reaches MinIO by docker service name but clients hit localhost
+    S3Bucket            string   `default:"vitbuddy-public"`     // dev default; set real values outside dev
+    S3PrivateBucket     string   `default:"vitbuddy-private"`    // paid materials
     S3Region            string   `default:"ap-south-1"`
+    S3AccessKey         string   `default:"minioadmin"`
+    S3SecretKey         string   `default:"minioadmin"`
     SMTPHost, SMTPUser, SMTPPass string
     FCMCredentialsJSON  string   `required:"true"`
     PlatformFeePct      int      `default:"10"`                  // materials commission
     CampusTZ            string   `default:"Asia/Kolkata"`
+    CORSAllowedOrigins  []string `default:"http://localhost:*,http://127.0.0.1:*"` // 02 §3.3; "prefix*" = prefix match (Flutter web dev ports)
 }
 ```
 
@@ -237,6 +242,7 @@ for {
 | `AttendancePrompts` | 1 min | see §7.1 |
 | `RecomputeVendorPrepTime` | 10 min | `avg_prep_seconds` = rolling avg of (`ready_at - placed_at`) over last 50 completed orders per vendor |
 | `PurgeExpired` | 24 h | delete consumed OTPs > 7d, expired idempotency keys > 24h, dead rate-limit buckets, revoked refresh tokens > 60d |
+| `UnbanExpired` | 5 min | `banned` users whose `banned_until` passed → `active` (temp bans lapse without admin action; permanent bans have NULL `banned_until`) |
 | `EventReminders` | 15 min | push to registrants of events starting within 24h (once — dedupe via notifications table check) |
 
 ### 7.1 Attendance prompt job (the one-tap logger driver)

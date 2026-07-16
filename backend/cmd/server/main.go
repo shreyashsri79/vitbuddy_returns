@@ -20,14 +20,19 @@ import (
 	"vitbuddy/backend/internal/config"
 	"vitbuddy/backend/internal/db"
 	"vitbuddy/backend/internal/food"
+	"vitbuddy/backend/internal/governance"
 	"vitbuddy/backend/internal/httpserver"
 	"vitbuddy/backend/internal/httpserver/middleware"
 	"vitbuddy/backend/internal/jobs"
 	"vitbuddy/backend/internal/mailer"
+	"vitbuddy/backend/internal/materials"
 	"vitbuddy/backend/internal/notifications"
 	"vitbuddy/backend/internal/payments"
+	"vitbuddy/backend/internal/services"
 	"vitbuddy/backend/internal/social"
 	"vitbuddy/backend/internal/sse"
+	"vitbuddy/backend/internal/storage"
+	"vitbuddy/backend/internal/uploads"
 )
 
 func main() {
@@ -111,6 +116,13 @@ func serve() error {
 	tokens := auth.NewTokenIssuer(cfg.Ed25519Private, cfg.Ed25519Public)
 	authRepo := auth.NewRepo(pool)
 	authSvc := auth.NewService(authRepo, tokens, mail, cfg.AllowedEmailDomains, cfg.RegNoPattern)
+	if cfg.OTPBypass {
+		if cfg.Env != "dev" {
+			return fmt.Errorf("CC_OTP_BYPASS is dev-only")
+		}
+		authSvc.SetOTPBypass(true)
+		slog.Warn("OTP bypass enabled — any code accepted (dev)")
+	}
 	authHandler := auth.NewHandler(authSvc)
 
 	// Payments: real Razorpay outside dev, mock in dev (same signature paths).
@@ -135,6 +147,23 @@ func serve() error {
 	socialSvc := social.NewService(social.NewRepo(pool), pool)
 	socialHandler := social.NewHandler(socialSvc)
 
+	store, err := storage.New(ctx, cfg)
+	if err != nil {
+		return err
+	}
+	store.EnsureBuckets(ctx) // dev/MinIO convenience; harmless on AWS
+	uploadsHandler := uploads.NewHandler(store)
+
+	matSvc := materials.NewService(pool, paySvc, notifSvc, cfg.PlatformFeePct)
+	matHandler := materials.NewHandler(matSvc, store)
+	paySvc.SetPurchaseSettler(matSvc) // material leg of webhook settlement (03 §8.4)
+
+	svcSvc := services.NewService(pool, notifSvc)
+	svcHandler := services.NewHandler(svcSvc)
+
+	govSvc := governance.NewService(pool, notifSvc, mail)
+	govHandler := governance.NewHandler(govSvc)
+
 	banned := middleware.NewBannedSet()
 	go banned.Run(ctx, authRepo)
 	go notifications.RunDispatcher(ctx, pool, notifications.LogPusher{}) // FCM pusher lands M8
@@ -142,14 +171,20 @@ func serve() error {
 	jobs.Run(ctx, pool)
 
 	router := httpserver.NewRouter(httpserver.Deps{
-		AuthHandler:      authHandler,
-		FoodHandler:      foodHandler,
-		PaymentsHandler:  payHandler,
-		NotifHandler:     notifHandler,
-		AcademicsHandler: acadHandler,
-		SocialHandler:    socialHandler,
-		Verifier:         tokens,
-		Banned:           banned,
+		AuthHandler:       authHandler,
+		FoodHandler:       foodHandler,
+		PaymentsHandler:   payHandler,
+		NotifHandler:      notifHandler,
+		AcademicsHandler:  acadHandler,
+		SocialHandler:     socialHandler,
+		MaterialsHandler:  matHandler,
+		ServicesHandler:   svcHandler,
+		GovernanceHandler: govHandler,
+		UploadsHandler:    uploadsHandler,
+		Verifier:          tokens,
+		Banned:            banned,
+		Pool:              pool,
+		CORSOrigins:       cfg.CORSAllowedOrigins,
 	})
 
 	srv := &http.Server{

@@ -16,7 +16,7 @@ class LoginScreen extends ConsumerStatefulWidget {
 }
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
-  final _email = TextEditingController(text: AppConfig.useFakeApi ? 'demo.user2022@vitstudent.ac.in' : '');
+  final _email = TextEditingController(text: AppConfig.useFakeApi ? 'demo.user2022@vitbhopal.ac.in' : '');
   final _password = TextEditingController(text: AppConfig.useFakeApi ? 'password' : '');
   bool _busy = false;
 
@@ -127,16 +127,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _regNo,
-                  decoration: const InputDecoration(labelText: 'Registration number', hintText: '22BCE1234'),
+                  decoration: const InputDecoration(labelText: 'Registration number', hintText: '22BCE10045'),
                   textCapitalization: TextCapitalization.characters,
-                  validator: (v) => RegExp(r'^[0-9]{2}[A-Za-z]{3}[0-9]{4}$').hasMatch(v?.trim() ?? '')
+                  validator: (v) => RegExp(r'^[0-9]{2}[A-Za-z]{3}[0-9]{5}$').hasMatch(v?.trim() ?? '')
                       ? null
-                      : 'Format: 22BCE1234',
+                      : 'Format: 22BCE10045',
                 ),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _email,
-                  decoration: const InputDecoration(labelText: 'University email', hintText: 'name.year@vitstudent.ac.in'),
+                  decoration: const InputDecoration(labelText: 'University email', hintText: 'name.year@vitbhopal.ac.in'),
                   keyboardType: TextInputType.emailAddress,
                   validator: (v) => (v != null && v.contains('@')) ? null : 'Enter your university email',
                 ),

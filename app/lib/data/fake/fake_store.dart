@@ -64,9 +64,9 @@ class FakeStore {
   void _seed() {
     me = const User(
       id: 'u-demo',
-      email: 'demo.user2022@vitstudent.ac.in',
+      email: 'demo.user2022@vitbhopal.ac.in',
       fullName: 'Demo User',
-      regNo: '22BCE1234',
+      regNo: '22BCE10045',
     );
     gateSecretB64 = base64Encode(List<int>.generate(32, (i) => (i * 37 + 11) & 0xFF));
 

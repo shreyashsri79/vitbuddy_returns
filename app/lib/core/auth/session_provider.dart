@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/api/providers.dart';
+import '../../data/http/http_apis.dart';
 import '../../data/models/user.dart';
 
 const _prefsKey = 'session_v1';
@@ -35,13 +36,15 @@ class SessionNotifier extends AsyncNotifier<Session?> {
   }
 
   Future<void> login(String email, String password) async {
-    final session = await ref.read(authApiProvider).login(email: email, password: password);
+    final session =
+        await ref.read(authApiProvider).login(email: email, password: password);
     state = AsyncData(session);
     await _persist(session);
   }
 
   Future<void> verifyOtp(String email, String code) async {
-    final session = await ref.read(authApiProvider).verifyOtp(email: email, code: code);
+    final session =
+        await ref.read(authApiProvider).verifyOtp(email: email, code: code);
     state = AsyncData(session);
     await _persist(session);
   }
@@ -56,6 +59,18 @@ class SessionNotifier extends AsyncNotifier<Session?> {
   }
 
   Future<void> logout() async {
+    final api = ref.read(authApiProvider);
+    if (api is HttpAuthApi) {
+      try {
+        await api.logout(); // best-effort server-side refresh-token revoke
+      } catch (_) {}
+    }
+    await forceLogout();
+  }
+
+  /// Local-only teardown; also the refresh-failure path from the HTTP layer.
+  Future<void> forceLogout() async {
+    await ref.read(tokenStoreProvider).clear();
     state = const AsyncData(null);
     await _persist(null);
   }

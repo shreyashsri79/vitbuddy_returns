@@ -398,7 +398,7 @@ CREATE TABLE votes (
 CREATE INDEX idx_votes_votable ON votes (votable_type, votable_id);
 ```
 
-**Trigger (same migration):** after INSERT/UPDATE/DELETE on `votes` where `votable_type IN ('post','comment')`, recompute `score` on the target row. After INSERT/DELETE on `comments`, adjust `community_posts.comment_count`. Write these as plpgsql triggers — do not maintain counts in Go.
+**Trigger (same migration):** after INSERT/UPDATE/DELETE on `votes` where `votable_type IN ('post','comment')`, recompute `score` on the target row — the trigger must lock the target row (`SELECT … FOR UPDATE`) in a separate statement *before* the recount, so the recount statement's snapshot postdates any concurrent voter's commit (a single-statement recount keeps a stale snapshot after blocking under READ COMMITTED and loses concurrent votes; see migration `000012`). After INSERT/DELETE on `comments`, adjust `community_posts.comment_count` by delta. Write these as plpgsql triggers — do not maintain counts in Go.
 
 ---
 
@@ -548,6 +548,8 @@ CREATE TABLE payouts (
 
 ## 7. Campus Services (`000007`)
 
+<!-- NOTE: implemented migration files are numbered by merge order (this section = 000013). -->
+
 ```sql
 -- Faculty index & reviews
 CREATE TABLE faculty (
@@ -676,6 +678,8 @@ ALTER TABLE chat_threads ADD CONSTRAINT fk_chat_threads_lf
 ---
 
 ## 8. Governance (`000008`)
+
+<!-- NOTE: implemented migration files are numbered by merge order (this section = 000014). -->
 
 ```sql
 -- Gatepass helper: generated formal reason text + timeline log

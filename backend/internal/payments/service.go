@@ -24,13 +24,22 @@ type OrderSettler interface {
 	OnRefundProcessed(ctx context.Context, tx pgx.Tx, orderID string) error
 }
 
+// PurchaseSettler is implemented by the materials service — the material
+// purchase leg of webhook settlement (spec 03 §8.4). A failed payment leaves
+// the purchase `pending` (client may retry with a fresh payment), so there is
+// no failure hook.
+type PurchaseSettler interface {
+	OnPurchaseCaptured(ctx context.Context, tx pgx.Tx, purchaseID string) error
+}
+
 type Service struct {
-	pool          *pgxpool.Pool
-	gateway       Gateway
-	keyID         string
-	keySecret     string
-	webhookSecret string
-	settler       OrderSettler
+	pool            *pgxpool.Pool
+	gateway         Gateway
+	keyID           string
+	keySecret       string
+	webhookSecret   string
+	settler         OrderSettler
+	purchaseSettler PurchaseSettler
 }
 
 func NewService(pool *pgxpool.Pool, gateway Gateway, keyID, keySecret, webhookSecret string) *Service {
@@ -38,6 +47,8 @@ func NewService(pool *pgxpool.Pool, gateway Gateway, keyID, keySecret, webhookSe
 }
 
 func (s *Service) SetSettler(settler OrderSettler) { s.settler = settler }
+
+func (s *Service) SetPurchaseSettler(settler PurchaseSettler) { s.purchaseSettler = settler }
 
 func (s *Service) KeyID() string { return s.keyID }
 
@@ -53,16 +64,28 @@ func (s *Service) CreateForOrder(ctx context.Context, tx pgx.Tx, orderID, userID
 	return gatewayOrderID, err
 }
 
+// CreateForPurchase — the material-purchase leg of payment creation (spec 04 §9.6).
+func (s *Service) CreateForPurchase(ctx context.Context, tx pgx.Tx, purchaseID, userID string, amountPaise int64) (gatewayOrderID string, err error) {
+	gatewayOrderID, err = s.gateway.CreateOrder(ctx, amountPaise, purchaseID)
+	if err != nil {
+		return "", err
+	}
+	_, err = tx.Exec(ctx, `
+		INSERT INTO payments (material_purchase_id, user_id, amount_paise, gateway_order_id)
+		VALUES ($1::uuid, $2::uuid, $3, $4)`, purchaseID, userID, amountPaise, gatewayOrderID)
+	return gatewayOrderID, err
+}
+
 // MarkCaptured is idempotent and shared by the client-verify path and the
 // webhook (spec 03 §8.3–8.4).
 func (s *Service) MarkCaptured(ctx context.Context, gatewayOrderID, gatewayPaymentID, signature string) error {
 	return db.WithTx(ctx, s.pool, func(tx pgx.Tx) error {
 		var paymentID, status string
-		var orderID *string
+		var orderID, purchaseID *string
 		err := tx.QueryRow(ctx, `
-			SELECT id::text, status::text, order_id::text FROM payments
+			SELECT id::text, status::text, order_id::text, material_purchase_id::text FROM payments
 			WHERE gateway_order_id = $1 FOR UPDATE`, gatewayOrderID).
-			Scan(&paymentID, &status, &orderID)
+			Scan(&paymentID, &status, &orderID, &purchaseID)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return apperr.New(apperr.NotFound, "Payment not found")
 		}
@@ -80,6 +103,9 @@ func (s *Service) MarkCaptured(ctx context.Context, gatewayOrderID, gatewayPayme
 		}
 		if orderID != nil && s.settler != nil {
 			return s.settler.OnPaymentCaptured(ctx, tx, *orderID)
+		}
+		if purchaseID != nil && s.purchaseSettler != nil {
+			return s.purchaseSettler.OnPurchaseCaptured(ctx, tx, *purchaseID)
 		}
 		return nil
 	})

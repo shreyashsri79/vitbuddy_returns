@@ -1,0 +1,7 @@
+Dockerfile
+docker-compose.yml
+.dockerignore
+*_test.go
+**/*_test.go
+*.md
+.env

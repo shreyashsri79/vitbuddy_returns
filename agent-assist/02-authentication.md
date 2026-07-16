@@ -7,8 +7,8 @@ Covers: registration/onboarding, OTP verification, login, JWT lifecycle, refresh
 ## 1. Registration & Verified Onboarding
 
 ### 1.1 Rules
-- Students register with their **university email** (`@vitstudent.ac.in` — configurable env var `ALLOWED_EMAIL_DOMAINS`, comma-separated) and their **registration number**.
-- `reg_no` format validated with regex env `REG_NO_PATTERN`, default `^[0-9]{2}[A-Z]{3}[0-9]{4}$` (e.g. `22BCE1234`).
+- Students register with their **university email** (`@vitbhopal.ac.in` — configurable env var `ALLOWED_EMAIL_DOMAINS`, comma-separated) and their **registration number**.
+- `reg_no` format validated with regex env `REG_NO_PATTERN`, default `^[0-9]{2}[A-Z]{3}[0-9]{5}$` (e.g. `22BCE10045`).
 - One account per email AND per reg_no (`UNIQUE` constraints; violation → `409 CONFLICT`).
 - Cross-check: the numeric year prefix of `reg_no` and the email local-part are NOT cryptographically linked — the email domain ownership + OTP **is** the verification. Do not attempt to parse names out of emails.
 - Account is unusable (`status='pending_verification'`) until email OTP verified.
@@ -48,6 +48,8 @@ Covers: registration/onboarding, OTP verification, login, JWT lifecycle, refresh
 5. Issue token pair (§3) and return the **provisioning payload** (§5.2). This is the ONLY time the gate secret crosses the wire.
 
 Password reset uses the same table with `purpose='password_reset'`: `POST /auth/forgot-password` (always 200, sends OTP if account exists) then `POST /auth/reset-password {email, code, new_password}` which also revokes ALL refresh tokens for the user.
+
+**Dev bypass:** `CC_OTP_BYPASS=true` (refused outside `CC_ENV=dev`) skips step 3 — any code is accepted; the row, consumption, and rate limits still apply. Exists because dev mail goes to mailhog, not real inboxes. Both the OTP flow and this flag are slated for replacement by Google sign-in (`@vitbhopal.ac.in` workspace accounts).
 
 ---
 
@@ -135,7 +137,7 @@ CCGV1|<reg_no>|<T>|<base64url(MAC[0:10])>
   "gate_credential": {
     "secret_b64": "<base64 of 32 bytes>",
     "version": 1,
-    "reg_no": "22BCE1234"
+    "reg_no": "22BCE10045"
   }
 }
 ```

@@ -43,7 +43,7 @@ class FakeAuthApi implements AuthApi {
           id: 'u-demo',
           email: email,
           fullName: name.isEmpty ? 'Demo User' : '${name[0].toUpperCase()}${name.substring(1)}',
-          regNo: '22BCE1234',
+          regNo: '22BCE10045',
         );
         return Session(user: store.me, gateSecretB64: store.gateSecretB64, profile: store.myProfile);
       });

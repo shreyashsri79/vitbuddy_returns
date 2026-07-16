@@ -19,7 +19,7 @@ func NewRepo(pool *pgxpool.Pool) *Repo { return &Repo{pool: pool} }
 
 func (r *Repo) Clubs(ctx context.Context) ([]Club, error) {
 	rows, err := r.pool.Query(ctx,
-		`SELECT id::text, name, description, is_active FROM clubs WHERE is_active ORDER BY name`)
+		`SELECT id::text, name, description, logo_key, is_active FROM clubs WHERE is_active ORDER BY name`)
 	if err != nil {
 		return nil, err
 	}
@@ -27,7 +27,7 @@ func (r *Repo) Clubs(ctx context.Context) ([]Club, error) {
 	out := []Club{}
 	for rows.Next() {
 		var c Club
-		if err := rows.Scan(&c.ID, &c.Name, &c.Description, &c.IsActive); err != nil {
+		if err := rows.Scan(&c.ID, &c.Name, &c.Description, &c.LogoKey, &c.IsActive); err != nil {
 			return nil, err
 		}
 		out = append(out, c)
@@ -35,18 +35,18 @@ func (r *Repo) Clubs(ctx context.Context) ([]Club, error) {
 	return out, rows.Err()
 }
 
-func (r *Repo) CreateClub(ctx context.Context, name string, description *string) (string, error) {
+func (r *Repo) CreateClub(ctx context.Context, name string, description, logoKey *string) (string, error) {
 	var id string
 	err := r.pool.QueryRow(ctx,
-		`INSERT INTO clubs (name, description) VALUES ($1, $2) RETURNING id::text`,
-		name, description).Scan(&id)
+		`INSERT INTO clubs (name, description, logo_key) VALUES ($1, $2, $3) RETURNING id::text`,
+		name, description, logoKey).Scan(&id)
 	return id, err
 }
 
-func (r *Repo) UpdateClub(ctx context.Context, id, name string, description *string, isActive bool) error {
+func (r *Repo) UpdateClub(ctx context.Context, id, name string, description, logoKey *string, isActive bool) error {
 	tag, err := r.pool.Exec(ctx, `
-		UPDATE clubs SET name = $2, description = $3, is_active = $4 WHERE id = $1::uuid`,
-		id, name, description, isActive)
+		UPDATE clubs SET name = $2, description = $3, logo_key = $4, is_active = $5 WHERE id = $1::uuid`,
+		id, name, description, logoKey, isActive)
 	if err != nil {
 		return err
 	}
@@ -59,22 +59,22 @@ func (r *Repo) UpdateClub(ctx context.Context, id, name string, description *str
 // ---- announcements ----
 
 const annCols = `
-	a.id::text, a.category::text, a.title, a.body, a.event_mode::text,
+	a.id::text, a.category::text, a.title, a.body, a.image_key, a.event_mode::text,
 	a.event_starts_at, a.event_venue, a.seat_limit, a.price_paise, a.external_pay_url,
 	a.registration_closes_at, a.created_at,
-	c.id::text, c.name, c.description, c.is_active,
+	c.id::text, c.name, c.description, c.logo_key, c.is_active,
 	(SELECT count(*) FROM event_registrations er WHERE er.announcement_id = a.id),
 	EXISTS (SELECT 1 FROM event_registrations er2 WHERE er2.announcement_id = a.id AND er2.user_id = $1::uuid)`
 
 func scanAnnouncement(rows pgx.Row) (*Announcement, error) {
 	var a Announcement
 	var ev EventBlock
-	var clubID, clubName, clubDesc *string
+	var clubID, clubName, clubDesc, clubLogo *string
 	var clubActive *bool
-	err := rows.Scan(&a.ID, &a.Category, &a.Title, &a.Body, &a.EventMode,
+	err := rows.Scan(&a.ID, &a.Category, &a.Title, &a.Body, &a.ImageKey, &a.EventMode,
 		&ev.StartsAt, &ev.Venue, &ev.SeatLimit, &ev.PricePaise, &ev.ExternalPayURL,
 		&ev.RegistrationClosesAt, &a.CreatedAt,
-		&clubID, &clubName, &clubDesc, &clubActive,
+		&clubID, &clubName, &clubDesc, &clubLogo, &clubActive,
 		&ev.RegisteredCount, &a.MyRegistered)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, errNotFound
@@ -83,7 +83,7 @@ func scanAnnouncement(rows pgx.Row) (*Announcement, error) {
 		return nil, err
 	}
 	if clubID != nil {
-		a.Club = &Club{ID: *clubID, Name: *clubName, Description: clubDesc, IsActive: *clubActive}
+		a.Club = &Club{ID: *clubID, Name: *clubName, Description: clubDesc, LogoKey: clubLogo, IsActive: *clubActive}
 	}
 	if a.EventMode != "none" {
 		a.Event = &ev
@@ -145,11 +145,11 @@ func (r *Repo) InsertAnnouncement(ctx context.Context, authorID string, req anno
 	}
 	var id string
 	err := r.pool.QueryRow(ctx, `
-		INSERT INTO announcements (club_id, author_id, category, title, body, event_mode,
+		INSERT INTO announcements (club_id, author_id, category, title, body, image_key, event_mode,
 			event_starts_at, event_venue, seat_limit, price_paise, external_pay_url, registration_closes_at)
-		VALUES ($1::uuid, $2::uuid, $3::announcement_category, $4, $5, $6::event_mode, $7, $8, $9, $10, $11, $12)
+		VALUES ($1::uuid, $2::uuid, $3::announcement_category, $4, $5, $6, $7::event_mode, $8, $9, $10, $11, $12, $13)
 		RETURNING id::text`,
-		req.ClubID, authorID, req.Category, req.Title, req.Body, mode,
+		req.ClubID, authorID, req.Category, req.Title, req.Body, req.ImageKey, mode,
 		startsAt, venue, seats, price, payURL, closesAt).Scan(&id)
 	return id, err
 }
@@ -168,11 +168,11 @@ func (r *Repo) UpdateAnnouncement(ctx context.Context, id string, req announceme
 		price, payURL, closesAt = req.Event.PricePaise, req.Event.ExternalPayURL, req.Event.RegistrationClosesAt
 	}
 	tag, err := r.pool.Exec(ctx, `
-		UPDATE announcements SET category = $2::announcement_category, title = $3, body = $4,
-			event_mode = $5::event_mode, event_starts_at = $6, event_venue = $7, seat_limit = $8,
-			price_paise = $9, external_pay_url = $10, registration_closes_at = $11, updated_at = now()
+		UPDATE announcements SET category = $2::announcement_category, title = $3, body = $4, image_key = $5,
+			event_mode = $6::event_mode, event_starts_at = $7, event_venue = $8, seat_limit = $9,
+			price_paise = $10, external_pay_url = $11, registration_closes_at = $12, updated_at = now()
 		WHERE id = $1::uuid`,
-		id, req.Category, req.Title, req.Body, mode, startsAt, venue, seats, price, payURL, closesAt)
+		id, req.Category, req.Title, req.Body, req.ImageKey, mode, startsAt, venue, seats, price, payURL, closesAt)
 	if err != nil {
 		return err
 	}

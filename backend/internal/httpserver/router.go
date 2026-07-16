@@ -8,25 +8,37 @@ import (
 	chimw "github.com/go-chi/chi/v5/middleware"
 	"golang.org/x/time/rate"
 
+	"github.com/jackc/pgx/v5/pgxpool"
+
 	"vitbuddy/backend/internal/academics"
 	"vitbuddy/backend/internal/auth"
 	"vitbuddy/backend/internal/authz"
 	"vitbuddy/backend/internal/food"
+	"vitbuddy/backend/internal/governance"
 	"vitbuddy/backend/internal/httpserver/middleware"
+	"vitbuddy/backend/internal/materials"
 	"vitbuddy/backend/internal/notifications"
 	"vitbuddy/backend/internal/payments"
+	"vitbuddy/backend/internal/services"
 	"vitbuddy/backend/internal/social"
+	"vitbuddy/backend/internal/uploads"
 )
 
 type Deps struct {
-	AuthHandler      *auth.Handler
-	FoodHandler      *food.Handler
-	PaymentsHandler  *payments.Handler
-	NotifHandler     *notifications.Handler
-	AcademicsHandler *academics.Handler
-	SocialHandler    *social.Handler
-	Verifier         middleware.TokenVerifier
-	Banned           *middleware.BannedSet
+	AuthHandler       *auth.Handler
+	FoodHandler       *food.Handler
+	PaymentsHandler   *payments.Handler
+	NotifHandler      *notifications.Handler
+	AcademicsHandler  *academics.Handler
+	SocialHandler     *social.Handler
+	MaterialsHandler  *materials.Handler
+	ServicesHandler   *services.Handler
+	GovernanceHandler *governance.Handler
+	UploadsHandler    *uploads.Handler
+	Verifier          middleware.TokenVerifier
+	Banned            *middleware.BannedSet
+	Pool              *pgxpool.Pool // idempotency middleware store
+	CORSOrigins       []string      // spec 02 §3.3; "prefix*" entries allowed
 }
 
 func NewRouter(d Deps) http.Handler {
@@ -35,6 +47,7 @@ func NewRouter(d Deps) http.Handler {
 	r.Use(chimw.RealIP)
 	r.Use(middleware.Logger)
 	r.Use(chimw.Recoverer)
+	r.Use(middleware.CORS(d.CORSOrigins))             // before rate limit — preflights are free (spec 02 §3.3)
 	r.Use(middleware.IPRateLimit(rate.Limit(5), 300)) // ~300/min per IP
 
 	r.Get("/healthz", func(w http.ResponseWriter, _ *http.Request) {
@@ -121,6 +134,68 @@ func NewRouter(d Deps) http.Handler {
 			r.Put("/gpa/records", d.AcademicsHandler.PutGpa)
 			r.Post("/gpa/what-if", d.AcademicsHandler.WhatIf)
 
+			// Uploads (spec 04 §3.1)
+			r.Post("/uploads/presign", d.UploadsHandler.Presign)
+
+			// Materials vault + wallet (spec 04 §9)
+			r.Get("/materials", d.MaterialsHandler.Browse)
+			r.Post("/materials", d.MaterialsHandler.Create)
+			r.Get("/materials/{materialID}", d.MaterialsHandler.Get)
+			r.Delete("/materials/{materialID}", d.MaterialsHandler.Delete)
+			r.Get("/materials/{materialID}/download", d.MaterialsHandler.Download)
+			r.With(middleware.Idempotency(d.Pool)).
+				Post("/materials/{materialID}/purchase", d.MaterialsHandler.Purchase)
+			r.Get("/materials/{materialID}/view", d.MaterialsHandler.ViewPage)
+			r.Get("/me/purchases", d.MaterialsHandler.MyPurchases)
+			r.Get("/me/materials", d.MaterialsHandler.MyMaterials)
+			r.Get("/me/wallet", d.MaterialsHandler.Wallet)
+			r.With(middleware.Idempotency(d.Pool)).
+				Post("/me/wallet/payouts", d.MaterialsHandler.RequestPayout)
+			r.Get("/me/wallet/payouts", d.MaterialsHandler.MyPayouts)
+
+			// Campus services (spec 04 §10)
+			r.Get("/faculty", d.ServicesHandler.SearchFaculty)
+			r.Post("/faculty", d.ServicesHandler.CreateFaculty)
+			r.Get("/faculty/{facultyID}", d.ServicesHandler.GetFaculty)
+			r.Post("/faculty/{facultyID}/reviews", d.ServicesHandler.AddReview)
+			r.Delete("/reviews/{reviewID}", d.ServicesHandler.DeleteReview)
+			r.Get("/mess-menus", d.ServicesHandler.MessMenus)
+			r.Get("/cab-trips", d.ServicesHandler.CabTrips)
+			r.Post("/cab-trips", d.ServicesHandler.CreateCabTrip)
+			r.Post("/cab-trips/{tripID}/join", d.ServicesHandler.JoinCabTrip)
+			r.Delete("/cab-trips/{tripID}/join", d.ServicesHandler.LeaveCabTrip)
+			r.Post("/cab-trips/{tripID}/cancel", d.ServicesHandler.CancelCabTrip)
+			r.Get("/listings", d.ServicesHandler.Listings)
+			r.Post("/listings", d.ServicesHandler.CreateListing)
+			r.Put("/listings/{listingID}", d.ServicesHandler.UpdateListing)
+			r.Delete("/listings/{listingID}", d.ServicesHandler.DeleteListing)
+			r.Post("/listings/{listingID}/extend", d.ServicesHandler.ExtendListing)
+			r.Post("/listings/{listingID}/sold", d.ServicesHandler.MarkListingSold)
+			r.Post("/chats", d.ServicesHandler.OpenChat)
+			r.Get("/chats", d.ServicesHandler.MyChats)
+			r.Get("/chats/{threadID}/messages", d.ServicesHandler.Messages)
+			r.Post("/chats/{threadID}/messages", d.ServicesHandler.SendMessage)
+			r.Get("/lost-found", d.ServicesHandler.LostFound)
+			r.Post("/lost-found", d.ServicesHandler.CreateLostFound)
+			r.Post("/lost-found/{itemID}/resolve", d.ServicesHandler.ResolveLostFound)
+
+			// Governance — leaves + flags (spec 04 §11)
+			r.Post("/leaves/generate", d.GovernanceHandler.GenerateLeave)
+			r.Post("/leaves", d.GovernanceHandler.CreateLeave)
+			r.Get("/leaves", d.GovernanceHandler.MyLeaves)
+			r.Get("/leaves/stats", d.GovernanceHandler.LeaveStats)
+			r.Get("/leaves/{leaveID}", d.GovernanceHandler.GetLeave)
+			r.Post("/leaves/{leaveID}/transition", d.GovernanceHandler.TransitionLeave)
+			r.Post("/flags", d.GovernanceHandler.CreateFlag)
+
+			// Moderation (spec 04 §11.7–11.9)
+			r.Group(func(r chi.Router) {
+				r.Use(middleware.RequireRole(authz.RoleModerator))
+				r.Get("/moderation/flags", d.GovernanceHandler.FlagQueue)
+				r.Post("/moderation/flags/{flagID}/resolve", d.GovernanceHandler.ResolveFlag)
+				r.Post("/moderation/bans", d.GovernanceHandler.Ban)
+			})
+
 			// Food — merchant (spec 04 §5); vendor-scope checked in handlers
 			r.Group(func(r chi.Router) {
 				r.Use(middleware.RequireRole(authz.RoleMerchant))
@@ -137,15 +212,22 @@ func NewRouter(d Deps) http.Handler {
 				r.Post("/vendors/{vendorID}/scan-order", d.FoodHandler.ScanOrder)
 			})
 
-			// Admin (spec 04 §11.11, §11.13)
+			// Admin (spec 04 §11.11–11.17)
 			r.Group(func(r chi.Router) {
 				r.Use(middleware.RequireRole(authz.RoleAdmin))
 				r.Post("/admin/vendors", d.FoodHandler.AdminCreateVendor)
 				r.Put("/admin/vendors/{vendorID}", d.FoodHandler.AdminUpdateVendor)
+				r.Post("/admin/users", d.GovernanceHandler.AdminCreateUser)
 				r.Post("/admin/roles", d.AuthHandler.GrantRole)
 				r.Delete("/admin/roles", d.AuthHandler.RevokeRole)
 				r.Post("/admin/clubs", d.SocialHandler.AdminCreateClub)
 				r.Put("/admin/clubs/{clubID}", d.SocialHandler.AdminUpdateClub)
+				r.Put("/admin/mess-menus", d.ServicesHandler.AdminUpsertMessMenus)
+				r.Get("/admin/payouts", d.MaterialsHandler.AdminPayouts)
+				r.Post("/admin/payouts/{payoutID}/process", d.MaterialsHandler.AdminProcessPayout)
+				r.Post("/admin/payouts/{payoutID}/fail", d.MaterialsHandler.AdminFailPayout)
+				r.Get("/admin/payments", d.GovernanceHandler.AdminPayments)
+				r.Delete("/moderation/bans/{userID}", d.GovernanceHandler.Unban)
 			})
 		})
 	})
