@@ -1,0 +1,1392 @@
+[
+  {
+    "id": "faculty-0",
+    "name": "Dr. BASEERA A",
+    "cabin": "G-01"
+  },
+  {
+    "id": "faculty-1",
+    "name": "Dr. Vinod Bhatt",
+    "cabin": "G-02"
+  },
+  {
+    "id": "faculty-2",
+    "name": "Dr. G. Vishnuvarthanan",
+    "cabin": "G-03"
+  },
+  {
+    "id": "faculty-3",
+    "name": "Dr. Manisha Jain",
+    "cabin": "G-04"
+  },
+  {
+    "id": "faculty-4",
+    "name": "Dr. Ribu Methew",
+    "cabin": "G-05"
+  },
+  {
+    "id": "faculty-5",
+    "name": "Dr. Manoj Acharya",
+    "cabin": "G-06"
+  },
+  {
+    "id": "faculty-6",
+    "name": "Dr. Paras Jain",
+    "cabin": "G-07"
+  },
+  {
+    "id": "faculty-7",
+    "name": "Dr. Lakshmi D.",
+    "cabin": "G-08"
+  },
+  {
+    "id": "faculty-8",
+    "name": "Dr.PUSHPINDER SINGH PATHEJA",
+    "cabin": "G-09"
+  },
+  {
+    "id": "faculty-9",
+    "name": "Dr. Dev brat Gupta",
+    "cabin": "G-10"
+  },
+  {
+    "id": "faculty-10",
+    "name": "Dr. Anant Kant Shukla",
+    "cabin": "G-11"
+  },
+  {
+    "id": "faculty-11",
+    "name": "Dr. Javed Khan Sheikh",
+    "cabin": "G-12"
+  },
+  {
+    "id": "faculty-12",
+    "name": "Dr. Nikhil Pateria",
+    "cabin": "G-13"
+  },
+  {
+    "id": "faculty-13",
+    "name": "Dr. G.R. Hemalakshmi",
+    "cabin": "G-14"
+  },
+  {
+    "id": "faculty-14",
+    "name": "Dr. Venkat padhy",
+    "cabin": "G-15"
+  },
+  {
+    "id": "faculty-15",
+    "name": "Nagarajan I",
+    "cabin": "G-16"
+  },
+  {
+    "id": "faculty-16",
+    "name": "VIJAY KUMAR TRIVEDI",
+    "cabin": "G-17"
+  },
+  {
+    "id": "faculty-17",
+    "name": "Dr. Abha Sharma",
+    "cabin": "G-18"
+  },
+  {
+    "id": "faculty-18",
+    "name": "Dr.Dileep Kumar",
+    "cabin": "G-19"
+  },
+  {
+    "id": "faculty-19",
+    "name": "D.Harish Babu",
+    "cabin": "G-20"
+  },
+  {
+    "id": "faculty-20",
+    "name": "J.P.Shritharanyaa",
+    "cabin": "G-21"
+  },
+  {
+    "id": "faculty-21",
+    "name": "Dr. Buvaneswari",
+    "cabin": "G-22"
+  },
+  {
+    "id": "faculty-22",
+    "name": "Dr. Praveen Lalwani",
+    "cabin": "A-101"
+  },
+  {
+    "id": "faculty-23",
+    "name": "Dr. Sheetal Sharma",
+    "cabin": "A-102"
+  },
+  {
+    "id": "faculty-24",
+    "name": "I. Jasmine Selvakumari Jeya",
+    "cabin": "A-103"
+  },
+  {
+    "id": "faculty-25",
+    "name": "Ar. Poonam Upadhyay",
+    "cabin": "A-104"
+  },
+  {
+    "id": "faculty-26",
+    "name": "Board Room",
+    "cabin": "A-105"
+  },
+  {
+    "id": "faculty-27",
+    "name": "Dr. Kumar Abhishek",
+    "cabin": "A-106"
+  },
+  {
+    "id": "faculty-28",
+    "name": "Dr. Suparna Patowary",
+    "cabin": "A-107"
+  },
+  {
+    "id": "faculty-29",
+    "name": "Dr. Arun Kumar K.",
+    "cabin": "A-108"
+  },
+  {
+    "id": "faculty-30",
+    "name": "Dr. Hemant Kumar Nashine",
+    "cabin": "A-109"
+  },
+  {
+    "id": "faculty-31",
+    "name": "Dr. Reena Jain",
+    "cabin": "A-110"
+  },
+  {
+    "id": "faculty-32",
+    "name": "Dr. Ranju Yadav",
+    "cabin": "A-111"
+  },
+  {
+    "id": "faculty-33",
+    "name": "Dr. Chandrabhan Seniya",
+    "cabin": "A-112"
+  },
+  {
+    "id": "faculty-34",
+    "name": "Dr. Faisal Rasheed Lone",
+    "cabin": "A-113"
+  },
+  {
+    "id": "faculty-35",
+    "name": "Dr. Sajjad Ahmed",
+    "cabin": "A-114"
+  },
+  {
+    "id": "faculty-36",
+    "name": "Sripriyan",
+    "cabin": "A-115"
+  },
+  {
+    "id": "faculty-37",
+    "name": "Mr. Abhishek Kumar Shukla",
+    "cabin": "A-116"
+  },
+  {
+    "id": "faculty-38",
+    "name": "Azra Nazir",
+    "cabin": "A-117"
+  },
+  {
+    "id": "faculty-39",
+    "name": "Ms Manorama Chouhan",
+    "cabin": "A-118"
+  },
+  {
+    "id": "faculty-40",
+    "name": "Arindam Sadhukhan",
+    "cabin": "A-119"
+  },
+  {
+    "id": "faculty-41",
+    "name": "Ajay Sharma",
+    "cabin": "A-120"
+  },
+  {
+    "id": "faculty-42",
+    "name": "Bhupendra Panchal",
+    "cabin": "A-121"
+  },
+  {
+    "id": "faculty-43",
+    "name": "Pranshu Pranjal",
+    "cabin": "A-122"
+  },
+  {
+    "id": "faculty-44",
+    "name": "Mamta Agarwal",
+    "cabin": "A-201"
+  },
+  {
+    "id": "faculty-45",
+    "name": "Dr. Pon Harshavardhanan",
+    "cabin": "A-202"
+  },
+  {
+    "id": "faculty-46",
+    "name": "Navneet Kumar Verma",
+    "cabin": "A-203"
+  },
+  {
+    "id": "faculty-47",
+    "name": "Shweta Mukherjee",
+    "cabin": "A-204"
+  },
+  {
+    "id": "faculty-48",
+    "name": "Dr.Subash Chandra Bose",
+    "cabin": "A-205"
+  },
+  {
+    "id": "faculty-49",
+    "name": "Dr. Sasmita Padhy",
+    "cabin": "A-206"
+  },
+  {
+    "id": "faculty-50",
+    "name": "Dr. Sandip Mal",
+    "cabin": "A-207"
+  },
+  {
+    "id": "faculty-51",
+    "name": "Dr. Preetam Suman",
+    "cabin": "A-208"
+  },
+  {
+    "id": "faculty-52",
+    "name": "Karishma Tiwari",
+    "cabin": "A-209"
+  },
+  {
+    "id": "faculty-53",
+    "name": "Balaguru S",
+    "cabin": "A-210"
+  },
+  {
+    "id": "faculty-54",
+    "name": "Dr Vinesh Kumar",
+    "cabin": "A-211"
+  },
+  {
+    "id": "faculty-55",
+    "name": "Dr. A Usha Ruby",
+    "cabin": "A-212"
+  },
+  {
+    "id": "faculty-56",
+    "name": "Dr. Ranjeeta Kumar",
+    "cabin": "A-213"
+  },
+  {
+    "id": "faculty-57",
+    "name": "Dr. M. Manimaran",
+    "cabin": "A-214"
+  },
+  {
+    "id": "faculty-58",
+    "name": "Dr. S. Devaraju",
+    "cabin": "A-215"
+  },
+  {
+    "id": "faculty-59",
+    "name": "Harish Chandra",
+    "cabin": "A-216"
+  },
+  {
+    "id": "faculty-60",
+    "name": "Dr. Dheresh Soni",
+    "cabin": "A-217"
+  },
+  {
+    "id": "faculty-61",
+    "name": "Dr. Gopal S Tandel",
+    "cabin": "A-218"
+  },
+  {
+    "id": "faculty-62",
+    "name": "Jaynthi J.",
+    "cabin": "A-219"
+  },
+  {
+    "id": "faculty-63",
+    "name": "Ujjwal Kumar Mishra",
+    "cabin": "A-220"
+  },
+  {
+    "id": "faculty-64",
+    "name": "MR. JAY PRAKASH MAURYA",
+    "cabin": "A-221"
+  },
+  {
+    "id": "faculty-65",
+    "name": "Chandrama Swain",
+    "cabin": "A-222"
+  },
+  {
+    "id": "faculty-66",
+    "name": "Dr. Abdul Rehman",
+    "cabin": "A-223"
+  },
+  {
+    "id": "faculty-67",
+    "name": "Dr. S.AANJANKUMAR",
+    "cabin": "A-224"
+  },
+  {
+    "id": "faculty-68",
+    "name": "Karthik Rao M C",
+    "cabin": "A-225"
+  },
+  {
+    "id": "faculty-69",
+    "name": "Dr. Vijay Kumar Patidar",
+    "cabin": "A-226"
+  },
+  {
+    "id": "faculty-70",
+    "name": "Dr. Rajdeep Ghosh",
+    "cabin": "A-227"
+  },
+  {
+    "id": "faculty-71",
+    "name": "Dr. Umakanta Meher",
+    "cabin": "A-228"
+  },
+  {
+    "id": "faculty-72",
+    "name": "Abhishek Shrivastava",
+    "cabin": "A-229"
+  },
+  {
+    "id": "faculty-73",
+    "name": "Mr. Ashish Kumar Kesarwany",
+    "cabin": "A-230"
+  },
+  {
+    "id": "faculty-74",
+    "name": "Vijay Kumar Patel",
+    "cabin": "A-232"
+  },
+  {
+    "id": "faculty-75",
+    "name": "Suchismita Patra",
+    "cabin": "A-233"
+  },
+  {
+    "id": "faculty-76",
+    "name": "Rahul Kumar Chaturvedi",
+    "cabin": "A-234"
+  },
+  {
+    "id": "faculty-77",
+    "name": "Dr. Shahana Gajala Qureshi",
+    "cabin": "A-235"
+  },
+  {
+    "id": "faculty-78",
+    "name": "Swati Chauhan",
+    "cabin": "A-236"
+  },
+  {
+    "id": "faculty-79",
+    "name": "Anil Kumar Shukla",
+    "cabin": "A-237"
+  },
+  {
+    "id": "faculty-80",
+    "name": "Dr. Juhi Yasmeen",
+    "cabin": "A-238"
+  },
+  {
+    "id": "faculty-81",
+    "name": "Dr. Vivek Parashar",
+    "cabin": "A-239"
+  },
+  {
+    "id": "faculty-82",
+    "name": "Dr. Kiran Pandey",
+    "cabin": "A-240"
+  },
+  {
+    "id": "faculty-83",
+    "name": "Dr A Balaji",
+    "cabin": "A-241"
+  },
+  {
+    "id": "faculty-84",
+    "name": "Dr. Siddharth S Chouhan",
+    "cabin": "A-242"
+  },
+  {
+    "id": "faculty-85",
+    "name": "Dr Sivasankaran",
+    "cabin": "A-243"
+  },
+  {
+    "id": "faculty-86",
+    "name": "Dr Ankur Beohar",
+    "cabin": "A-244"
+  },
+  {
+    "id": "faculty-87",
+    "name": "Dr. Siddartha Maiti",
+    "cabin": "A-245"
+  },
+  {
+    "id": "faculty-88",
+    "name": "Dr. Soumitra Keshari Nayak",
+    "cabin": "A-246"
+  },
+  {
+    "id": "faculty-89",
+    "name": "Dr Swagat Samantray",
+    "cabin": "A-247"
+  },
+  {
+    "id": "faculty-90",
+    "name": "Dr. Rajeev",
+    "cabin": "A-248"
+  },
+  {
+    "id": "faculty-91",
+    "name": "Dr Sarvanan D",
+    "cabin": "A-249"
+  },
+  {
+    "id": "faculty-92",
+    "name": "Dr Prashant GK",
+    "cabin": "A-250"
+  },
+  {
+    "id": "faculty-93",
+    "name": "Ajay Kumar Bhurjee",
+    "cabin": "A-301"
+  },
+  {
+    "id": "faculty-94",
+    "name": "Akshara Makrariya",
+    "cabin": "A-302"
+  },
+  {
+    "id": "faculty-95",
+    "name": "Prashant Kumar Pandey",
+    "cabin": "A-303"
+  },
+  {
+    "id": "faculty-96",
+    "name": "Dr. Bhakti Parashar",
+    "cabin": "A-304"
+  },
+  {
+    "id": "faculty-97",
+    "name": "Pallabi Sarkar",
+    "cabin": "A-305"
+  },
+  {
+    "id": "faculty-98",
+    "name": "Rajneesh Kumar Patel",
+    "cabin": "A-306"
+  },
+  {
+    "id": "faculty-99",
+    "name": "Shivmanjree Gopaliya",
+    "cabin": "A-307"
+  },
+  {
+    "id": "faculty-100",
+    "name": "Dr. Ramu Pashupathi Suganeshwar",
+    "cabin": "A-308"
+  },
+  {
+    "id": "faculty-101",
+    "name": "Dr.Virendra Singh Kushwah",
+    "cabin": "A-309"
+  },
+  {
+    "id": "faculty-102",
+    "name": "Susant Kumar Panigrahi",
+    "cabin": "A-310"
+  },
+  {
+    "id": "faculty-103",
+    "name": "Suchetana Sadhukhan",
+    "cabin": "A-311"
+  },
+  {
+    "id": "faculty-104",
+    "name": "Dr Ganeshan R",
+    "cabin": "A-312"
+  },
+  {
+    "id": "faculty-105",
+    "name": "Avirup Das",
+    "cabin": "A-313"
+  },
+  {
+    "id": "faculty-106",
+    "name": "Dr. A. SIRAJUDEEN",
+    "cabin": "A-314"
+  },
+  {
+    "id": "faculty-107",
+    "name": "Anita Yadav",
+    "cabin": "A-315"
+  },
+  {
+    "id": "faculty-108",
+    "name": "Dr OP Pahadi",
+    "cabin": "A-316"
+  },
+  {
+    "id": "faculty-109",
+    "name": "Dr Pradeep Kumar Mishra",
+    "cabin": "A-317"
+  },
+  {
+    "id": "faculty-110",
+    "name": "Dr Bhumika Choksi",
+    "cabin": "A-318"
+  },
+  {
+    "id": "faculty-111",
+    "name": "Dr. Anjali Mathur",
+    "cabin": "A-319"
+  },
+  {
+    "id": "faculty-112",
+    "name": "Rohit Sharma",
+    "cabin": "A-320"
+  },
+  {
+    "id": "faculty-113",
+    "name": "Dr. Suresh Dara",
+    "cabin": "A-321"
+  },
+  {
+    "id": "faculty-114",
+    "name": "Dr Anvesh Nella",
+    "cabin": "A-322"
+  },
+  {
+    "id": "faculty-115",
+    "name": "Dr Periyanagi",
+    "cabin": "A-323"
+  },
+  {
+    "id": "faculty-116",
+    "name": "Dr. Vikas Panthi",
+    "cabin": "A-324"
+  },
+  {
+    "id": "faculty-117",
+    "name": "Dr Pradeep Kashyap",
+    "cabin": "A-325"
+  },
+  {
+    "id": "faculty-118",
+    "name": "Dr Ashok K Patel",
+    "cabin": "A-326"
+  },
+  {
+    "id": "faculty-119",
+    "name": "Dr.Hariharan R",
+    "cabin": "B-301"
+  },
+  {
+    "id": "faculty-120",
+    "name": "Nilam Venkatakoteswararao",
+    "cabin": "B-302"
+  },
+  {
+    "id": "faculty-121",
+    "name": "Sheerin Kayenat",
+    "cabin": "B-303"
+  },
+  {
+    "id": "faculty-122",
+    "name": "Sumit Mittal",
+    "cabin": "B-304"
+  },
+  {
+    "id": "faculty-123",
+    "name": "Dr. Monika Sankat",
+    "cabin": "B-305"
+  },
+  {
+    "id": "faculty-124",
+    "name": "Harshlata Vishwakarma",
+    "cabin": "B-306"
+  },
+  {
+    "id": "faculty-125",
+    "name": "Narottam Das Patel",
+    "cabin": "B-307"
+  },
+  {
+    "id": "faculty-126",
+    "name": "Dr. Nilamadhab Mishra",
+    "cabin": "B-308"
+  },
+  {
+    "id": "faculty-127",
+    "name": "Dr. C. P. Koushik",
+    "cabin": "B-309"
+  },
+  {
+    "id": "faculty-128",
+    "name": "Dr. Kanchan Lata Kashyap",
+    "cabin": "B-310"
+  },
+  {
+    "id": "faculty-129",
+    "name": "Dr. H. AZATH",
+    "cabin": "B-311"
+  },
+  {
+    "id": "faculty-130",
+    "name": "Xavier Suresh",
+    "cabin": "B-312"
+  },
+  {
+    "id": "faculty-131",
+    "name": "Dr A V R Mayuri",
+    "cabin": "B-313"
+  },
+  {
+    "id": "faculty-132",
+    "name": "Dr. Chandan Kumar Behera",
+    "cabin": "B-314"
+  },
+  {
+    "id": "faculty-133",
+    "name": "Dr. Ajeet Singh",
+    "cabin": "B-315"
+  },
+  {
+    "id": "faculty-134",
+    "name": "Benevatho Jaison A",
+    "cabin": "A-401"
+  },
+  {
+    "id": "faculty-135",
+    "name": "Dr Komarasamy G",
+    "cabin": "A-402"
+  },
+  {
+    "id": "faculty-136",
+    "name": "Dr.K.Murugeswari",
+    "cabin": "A-403"
+  },
+  {
+    "id": "faculty-137",
+    "name": "Dr. SUBHASH CHANDRA PATEL",
+    "cabin": "A-404"
+  },
+  {
+    "id": "faculty-138",
+    "name": "Saravanan J",
+    "cabin": "A-405"
+  },
+  {
+    "id": "faculty-139",
+    "name": "Abdul Rashid",
+    "cabin": "A-406"
+  },
+  {
+    "id": "faculty-140",
+    "name": "Hemlata Gangwar",
+    "cabin": "A-407"
+  },
+  {
+    "id": "faculty-141",
+    "name": "Dr. M. Suresh (Asso. Professor)",
+    "cabin": "A-408"
+  },
+  {
+    "id": "faculty-142",
+    "name": "Shiv Shankar Prasad Shukla",
+    "cabin": "A-409"
+  },
+  {
+    "id": "faculty-143",
+    "name": "Ajay Kumar Phulre",
+    "cabin": "A-410"
+  },
+  {
+    "id": "faculty-144",
+    "name": "M.SURESH nirmala",
+    "cabin": "A-411"
+  },
+  {
+    "id": "faculty-145",
+    "name": "Pushpdant Jain",
+    "cabin": "A-412"
+  },
+  {
+    "id": "faculty-146",
+    "name": "Jitendra Pratap Singh Mathur",
+    "cabin": "A-413"
+  },
+  {
+    "id": "faculty-147",
+    "name": "G L Balaji",
+    "cabin": "A-414"
+  },
+  {
+    "id": "faculty-148",
+    "name": "Dr. Ganeshan G.",
+    "cabin": "A-415"
+  },
+  {
+    "id": "faculty-149",
+    "name": "Saurabh Bhargava",
+    "cabin": "B-401"
+  },
+  {
+    "id": "faculty-150",
+    "name": "Dr. Sathish Kumar L.",
+    "cabin": "B-402"
+  },
+  {
+    "id": "faculty-151",
+    "name": "Dr. S. Kannan",
+    "cabin": "B-403"
+  },
+  {
+    "id": "faculty-152",
+    "name": "Devraj Vishnu",
+    "cabin": "B-404"
+  },
+  {
+    "id": "faculty-153",
+    "name": "Dr Ankur Jain",
+    "cabin": "B-405"
+  },
+  {
+    "id": "faculty-154",
+    "name": "Dr. M. Maragatharajan",
+    "cabin": "B-406"
+  },
+  {
+    "id": "faculty-155",
+    "name": "Dr. Anand Motwani",
+    "cabin": "B-407"
+  },
+  {
+    "id": "faculty-156",
+    "name": "Rabia Musheer",
+    "cabin": "B-408"
+  },
+  {
+    "id": "faculty-157",
+    "name": "Sonali Shrivastava",
+    "cabin": "B-409"
+  },
+  {
+    "id": "faculty-158",
+    "name": "Neetu Kalra",
+    "cabin": "B-410"
+  },
+  {
+    "id": "faculty-159",
+    "name": "Dr. Ankush Tharkar",
+    "cabin": "B-411"
+  },
+  {
+    "id": "faculty-160",
+    "name": "E.NIRMALA",
+    "cabin": "B-412"
+  },
+  {
+    "id": "faculty-161",
+    "name": "Abhay Vidyarthi",
+    "cabin": "B-413"
+  },
+  {
+    "id": "faculty-162",
+    "name": "Karthick S.",
+    "cabin": "B-414"
+  },
+  {
+    "id": "faculty-163",
+    "name": "Manisha Singh",
+    "cabin": "B-415"
+  },
+  {
+    "id": "faculty-164",
+    "name": "Dr. Nilesh Kunhare",
+    "cabin": "C-401"
+  },
+  {
+    "id": "faculty-165",
+    "name": "Joshi Abhishek Dilip",
+    "cabin": "C-402"
+  },
+  {
+    "id": "faculty-166",
+    "name": "Adarsh Patel",
+    "cabin": "C-403"
+  },
+  {
+    "id": "faculty-167",
+    "name": "Dr. Gaurav Soni",
+    "cabin": "C-404"
+  },
+  {
+    "id": "faculty-168",
+    "name": "Dr Saravanan S",
+    "cabin": "A-501"
+  },
+  {
+    "id": "faculty-169",
+    "name": "Ankit Pal",
+    "cabin": "A-502"
+  },
+  {
+    "id": "faculty-170",
+    "name": "Dr. Sandeep Sahu",
+    "cabin": "A-503"
+  },
+  {
+    "id": "faculty-171",
+    "name": "Dr. Raghavendra Mishra",
+    "cabin": "A-504"
+  },
+  {
+    "id": "faculty-172",
+    "name": "Arindam Ghosh",
+    "cabin": "A-505"
+  },
+  {
+    "id": "faculty-173",
+    "name": "B.Mahendran",
+    "cabin": "A-506"
+  },
+  {
+    "id": "faculty-174",
+    "name": "Dipankar Sutradhar",
+    "cabin": "A-507"
+  },
+  {
+    "id": "faculty-175",
+    "name": "Dr. Jyoti Chauhan",
+    "cabin": "A-508"
+  },
+  {
+    "id": "faculty-176",
+    "name": "Humaira Fatima",
+    "cabin": "A-509"
+  },
+  {
+    "id": "faculty-177",
+    "name": "Dr. Anju Shukla",
+    "cabin": "A-510"
+  },
+  {
+    "id": "faculty-178",
+    "name": "Dr. Manoj Kumar",
+    "cabin": "A-511"
+  },
+  {
+    "id": "faculty-179",
+    "name": "Dr. Atul Aman",
+    "cabin": "A-512"
+  },
+  {
+    "id": "faculty-180",
+    "name": "Animesh Bhandari",
+    "cabin": "A-513"
+  },
+  {
+    "id": "faculty-181",
+    "name": "Dr. Ravi Verma",
+    "cabin": "A-514"
+  },
+  {
+    "id": "faculty-182",
+    "name": "Ravi Bhatt",
+    "cabin": "A-515"
+  },
+  {
+    "id": "faculty-183",
+    "name": "DR. RUDRA KALYAN NAYAK",
+    "cabin": "B-501"
+  },
+  {
+    "id": "faculty-184",
+    "name": "Dr. Dip Mukherjee",
+    "cabin": "B-502"
+  },
+  {
+    "id": "faculty-185",
+    "name": "Mayank Sharma",
+    "cabin": "B-503"
+  },
+  {
+    "id": "faculty-186",
+    "name": "Jyoti Badge",
+    "cabin": "B-504"
+  },
+  {
+    "id": "faculty-187",
+    "name": "Dr. Feroz Babu",
+    "cabin": "B-505"
+  },
+  {
+    "id": "faculty-188",
+    "name": "Dr. Shiju. E",
+    "cabin": "B-506"
+  },
+  {
+    "id": "faculty-189",
+    "name": "Ms. Geeta Singh",
+    "cabin": "B-507"
+  },
+  {
+    "id": "faculty-190",
+    "name": "Dr. S. K. Das",
+    "cabin": "B-508"
+  },
+  {
+    "id": "faculty-191",
+    "name": "Usama Khan",
+    "cabin": "B-509"
+  },
+  {
+    "id": "faculty-192",
+    "name": "Mr. Vipin Jain",
+    "cabin": "B-510"
+  },
+  {
+    "id": "faculty-193",
+    "name": "Sayed Mohammed Zeeshan",
+    "cabin": "B-511"
+  },
+  {
+    "id": "faculty-194",
+    "name": "Dr. Suneet Joshi",
+    "cabin": "B-512"
+  },
+  {
+    "id": "faculty-195",
+    "name": "Dr. Shafiul Alom Ahmed",
+    "cabin": "B-513"
+  },
+  {
+    "id": "faculty-196",
+    "name": "Pavan kumar",
+    "cabin": "B-514"
+  },
+  {
+    "id": "faculty-197",
+    "name": "Rajdeep Singh Payal",
+    "cabin": "B-515"
+  },
+  {
+    "id": "faculty-198",
+    "name": "Dr. Ram Kumar",
+    "cabin": "C-501"
+  },
+  {
+    "id": "faculty-199",
+    "name": "Amit Kumar Singh",
+    "cabin": "C-502"
+  },
+  {
+    "id": "faculty-200",
+    "name": "Manickam . A",
+    "cabin": "C-503"
+  },
+  {
+    "id": "faculty-201",
+    "name": "Dr. Sultan Alam",
+    "cabin": "C-504"
+  },
+  {
+    "id": "faculty-202",
+    "name": "Vijendra Singh Bramhe",
+    "cabin": "C-505"
+  },
+  {
+    "id": "faculty-203",
+    "name": "Saurav prasad",
+    "cabin": "C-506"
+  },
+  {
+    "id": "faculty-204",
+    "name": "Soumya Sankar Ghosh",
+    "cabin": "C-507"
+  },
+  {
+    "id": "faculty-205",
+    "name": "Ms. Nancy Kumari",
+    "cabin": "C-508"
+  },
+  {
+    "id": "faculty-206",
+    "name": "Dr. Hemraj S.L.",
+    "cabin": "C-509"
+  },
+  {
+    "id": "faculty-207",
+    "name": "Dr. Vinod Kumar Jatav",
+    "cabin": "C-510"
+  },
+  {
+    "id": "faculty-208",
+    "name": "Dr Shweta Saxena",
+    "cabin": "C-511"
+  },
+  {
+    "id": "faculty-209",
+    "name": "Soma Saha",
+    "cabin": "C-512"
+  },
+  {
+    "id": "faculty-210",
+    "name": "Santosh Kumar Tripathy",
+    "cabin": "C-513"
+  },
+  {
+    "id": "faculty-211",
+    "name": "Mr. Sanat Jain",
+    "cabin": "C-514"
+  },
+  {
+    "id": "faculty-212",
+    "name": "Dr. Divya Haridas",
+    "cabin": "C-515"
+  },
+  {
+    "id": "faculty-213",
+    "name": "Dr. G. PRABU KANNA",
+    "cabin": "C-516"
+  },
+  {
+    "id": "faculty-214",
+    "name": "D. SARAVANAN",
+    "cabin": "C-517"
+  },
+  {
+    "id": "faculty-215",
+    "name": "Dr. Rizwan ur Rahman",
+    "cabin": "C-518"
+  },
+  {
+    "id": "faculty-216",
+    "name": "Dr. Vikas Panthi",
+    "cabin": "C-519"
+  },
+  {
+    "id": "faculty-217",
+    "name": "Pankaj Kumar",
+    "cabin": "C-520"
+  },
+  {
+    "id": "faculty-218",
+    "name": "Dr. Pradeep Kumar Mishra",
+    "cabin": "C-521"
+  },
+  {
+    "id": "faculty-219",
+    "name": "Dr. Rajit Nair",
+    "cabin": "C-522"
+  },
+  {
+    "id": "faculty-220",
+    "name": "Dr.NITIN KUMAR MISHRA",
+    "cabin": "C-523"
+  },
+  {
+    "id": "faculty-221",
+    "name": "Deep Chandra Upadhyay",
+    "cabin": "C-524"
+  },
+  {
+    "id": "faculty-222",
+    "name": "Priyanka Roy",
+    "cabin": "C-525"
+  },
+  {
+    "id": "faculty-223",
+    "name": "Dr. Trapti Sharma",
+    "cabin": "C-526"
+  },
+  {
+    "id": "faculty-224",
+    "name": "Dr. Ashish Mohan Yadav",
+    "cabin": "C-527"
+  },
+  {
+    "id": "faculty-225",
+    "name": "Dr. Kannan S",
+    "cabin": "C-528"
+  },
+  {
+    "id": "faculty-226",
+    "name": "Dr.S.Periyanayagi",
+    "cabin": "C-529"
+  },
+  {
+    "id": "faculty-227",
+    "name": "Dr. Abha Trivedi",
+    "cabin": "C-530"
+  },
+  {
+    "id": "faculty-228",
+    "name": "Ashok Kumar Baral",
+    "cabin": "C-531"
+  },
+  {
+    "id": "faculty-229",
+    "name": "Dr. KR. SIVABALAN",
+    "cabin": "C-532"
+  },
+  {
+    "id": "faculty-230",
+    "name": "Ujjal Halder",
+    "cabin": "C-533"
+  },
+  {
+    "id": "faculty-231",
+    "name": "Garima Jain",
+    "cabin": "C-534"
+  },
+  {
+    "id": "faculty-232",
+    "name": "Dr.Ashok Patel",
+    "cabin": "C-535"
+  },
+  {
+    "id": "faculty-233",
+    "name": "Satyam ravi",
+    "cabin": "C-536"
+  },
+  {
+    "id": "faculty-234",
+    "name": "Udai Kumar",
+    "cabin": "C-537"
+  },
+  {
+    "id": "faculty-235",
+    "name": "Shilpa Suman",
+    "cabin": "C-538"
+  },
+  {
+    "id": "faculty-236",
+    "name": "PRATOSH KUMAR PAL",
+    "cabin": "C-539"
+  },
+  {
+    "id": "faculty-237",
+    "name": "Prasad Begde",
+    "cabin": "C-540"
+  },
+  {
+    "id": "faculty-238",
+    "name": "Dr. J. George Chellin Chandran",
+    "cabin": "AB-011"
+  },
+  {
+    "id": "faculty-239",
+    "name": "Dr. PRADYUMNA YADAV",
+    "cabin": "AB-019 (A)"
+  },
+  {
+    "id": "faculty-240",
+    "name": "Dr. Debashis Adhikari",
+    "cabin": "AB-019 (B)"
+  },
+  {
+    "id": "faculty-241",
+    "name": "Dr. Poonkuntran S",
+    "cabin": "AB-019 (C)"
+  },
+  {
+    "id": "faculty-242",
+    "name": "Mr. ANIL MEWADA (Secy. of Registrar)",
+    "cabin": "AB-019 (L)"
+  },
+  {
+    "id": "faculty-243",
+    "name": "Dr. YOGESH SHUKLA",
+    "cabin": "MISSION OFFICE-"
+  },
+  {
+    "id": "faculty-244",
+    "name": "Dr. Neha Choubey",
+    "cabin": "MISSION OFFICE-"
+  },
+  {
+    "id": "faculty-245",
+    "name": "Mayank Gupta",
+    "cabin": "MISSION OFFICE-"
+  },
+  {
+    "id": "faculty-246",
+    "name": "Dr.Shriram R",
+    "cabin": "PAT OFFICE-"
+  },
+  {
+    "id": "faculty-247",
+    "name": "Dr J MANIKANDAN",
+    "cabin": "PAT OFFICE-"
+  },
+  {
+    "id": "faculty-248",
+    "name": "Dr. S. Ananthakumaran",
+    "cabin": "PAT OFFICE-"
+  },
+  {
+    "id": "faculty-249",
+    "name": "R.Sukumar",
+    "cabin": "PAT OFFICE-"
+  },
+  {
+    "id": "faculty-250",
+    "name": "Dr. Sharad Chandra Tripathi",
+    "cabin": "PAT OFFICE-"
+  },
+  {
+    "id": "faculty-251",
+    "name": "Dr. Anirban Bhowmick",
+    "cabin": "PAT OFFICE-"
+  },
+  {
+    "id": "faculty-252",
+    "name": "Dr. Hariharasitaraman. S",
+    "cabin": "PAT OFFICE-"
+  },
+  {
+    "id": "faculty-253",
+    "name": "Conference Room",
+    "cabin": "PAT OFFICE-"
+  },
+  {
+    "id": "faculty-254",
+    "name": "Rajendra Mahanandia",
+    "cabin": "PAT OFFICE-"
+  },
+  {
+    "id": "faculty-255",
+    "name": "Dr. Divya Haridas",
+    "cabin": "AB-110"
+  },
+  {
+    "id": "faculty-256",
+    "name": "(1)  Dr. Abha Gupta  (2)  Dr. Juhi Kesarwani",
+    "cabin": "AB-306"
+  },
+  {
+    "id": "faculty-257",
+    "name": "Mr. RAVI KUMAR SINGH",
+    "cabin": "AB-310"
+  },
+  {
+    "id": "faculty-258",
+    "name": "Priyanka Mishra",
+    "cabin": "AB-406"
+  },
+  {
+    "id": "faculty-259",
+    "name": "Dr S.VAIRACHILAI",
+    "cabin": "AB-406"
+  },
+  {
+    "id": "faculty-260",
+    "name": "Dr Kamlesh Chandravanshi",
+    "cabin": "AB-410"
+  },
+  {
+    "id": "faculty-261",
+    "name": "P. Narendra Babu",
+    "cabin": "AB-410"
+  },
+  {
+    "id": "faculty-262",
+    "name": "Mr. Vikas Kumar Jain",
+    "cabin": "AB-506"
+  },
+  {
+    "id": "faculty-263",
+    "name": "Mr. Narendra Kumar",
+    "cabin": "AB-506"
+  },
+  {
+    "id": "faculty-264",
+    "name": "Dr. Anil Kumar Yadav",
+    "cabin": "AB-510"
+  },
+  {
+    "id": "faculty-265",
+    "name": "M.R. Thiyagu Priyadharsan",
+    "cabin": "AB-510"
+  },
+  {
+    "id": "faculty-266",
+    "name": "Dr. SHISHIR KUMAR SHANDILYA",
+    "cabin": "AB-507"
+  },
+  {
+    "id": "faculty-267",
+    "name": "Mr. Santanu Mandal",
+    "cabin": "LIBRARY"
+  },
+  {
+    "id": "faculty-268",
+    "name": "Dr. Sumit Som",
+    "cabin": "LIBRARY"
+  },
+  {
+    "id": "faculty-269",
+    "name": "Dr. Sanjay Pan",
+    "cabin": "LIBRARY"
+  },
+  {
+    "id": "faculty-270",
+    "name": "Dr. Sanjeev Nayak",
+    "cabin": "LIBRARY"
+  },
+  {
+    "id": "faculty-271",
+    "name": "Dr. Shweta Singh",
+    "cabin": "LIBRARY"
+  },
+  {
+    "id": "faculty-272",
+    "name": "Dr. Saurabh Mishra",
+    "cabin": "LIBRARY"
+  },
+  {
+    "id": "faculty-273",
+    "name": "Dr. Ravindra Prasad",
+    "cabin": "LIBRARY"
+  },
+  {
+    "id": "faculty-274",
+    "name": "Dr. Saurabh kumar morya",
+    "cabin": "LIBRARY"
+  },
+  {
+    "id": "faculty-275",
+    "name": "Dr. P.V.N. Kishor",
+    "cabin": "LIBRARY"
+  },
+  {
+    "id": "faculty-276",
+    "name": "Dr. Gounder Thangamani Jayaram SASL-Physi",
+    "cabin": "Assistant Profes"
+  },
+  {
+    "id": "faculty-277",
+    "name": "Dr. Hemanta Kalita SASL-Maths",
+    "cabin": "Assistant Profes"
+  }
+]

@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VITBuddy · Your day at a glance</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="board-header">
+      <a class="wordmark" href="./"
+        ><svg
+          class="brand-mark"
+          width="28"
+          height="28"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.4"
+          aria-hidden="true"
+        >
+          <path d="M12 2v20M2 12h20M5 5l14 14M5 19 19 5" />
+        </svg>
+        VITBuddy <span class="lab">APPLICATION STUDY / 02</span></a
+      >
+      <span class="edition">ONE DASHBOARD. FOUR MATERIALS.</span>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">MESS. CLASSES. EVENTS. YOUR DAY.</p>
+          <h1>
+            Your day, at a glance.<br /><span
+              >Everything you came here for.</span
+            >
+          </h1>
+        </div>
+        <div class="intro-copy">
+          <p>
+            The same useful home in four visual treatments. See your next class,
+            today’s mess, attendance, grade targets and upcoming events. Open
+            any summary to go deeper.
+          </p>
+          <p class="fine">
+            Interactive visual studies with sample data. Browser glass
+            approximates the proposed native material.
+          </p>
+        </div>
+      </section>
+      <div class="toolbar">
+        <a class="palette-link" href="?palettes=1"
+          >Try campus color palettes ↗</a
+        >
+        <nav aria-label="Compare directions">
+          <button data-filter="all" aria-pressed="true">Compare all</button
+          ><button data-filter="a" aria-pressed="false">A · Luma</button
+          ><button data-filter="b" aria-pressed="false">B · Afterhours</button
+          ><button data-filter="c" aria-pressed="false">C · Fieldwork</button
+          ><button data-filter="d" aria-pressed="false">D · Current</button>
+        </nav>
+        <label class="transparency"
+          ><input type="checkbox" id="reduce-glass" /> Reduce
+          transparency</label
+        >
+      </div>
+      <div class="scenario-bar" aria-label="Dashboard scenarios">
+        <span>Try a day:</span
+        ><button data-scenario="regular" aria-pressed="true">Regular day</button
+        ><button data-scenario="free" aria-pressed="false">No classes</button
+        ><button data-scenario="missing" aria-pressed="false">
+          Menu unavailable
+        </button>
+      </div>
+      <section class="directions" aria-label="VITBuddy design concepts">
+        <article class="direction" data-direction="a">
+          <div class="direction-heading">
+            <span class="letter">A</span>
+            <div>
+              <h2>Luma</h2>
+              <p>PEARL / AIR / QUIET CONFIDENCE</p>
+            </div>
+          </div>
+          <div class="phone luma" data-theme="a">
+            <div class="status">
+              <b>10:41</b><span>▮▮▮ &nbsp;◔ &nbsp;▰</span>
+            </div>
+            <div class="screen-content"></div>
+            <nav class="dock glass" aria-label="Luma preview navigation"></nav>
+            <div class="home-indicator"></div>
+          </div>
+          <div class="concept-copy">
+            <h3>The everyday companion.</h3>
+            <p>
+              Pearl surfaces and a floating glass dock. Meals, classes and
+              events share one clear daily overview.
+            </p>
+            <div class="swatches">
+              <i style="background: #f0efef"></i
+              ><i style="background: #c2cfed"></i
+              ><i style="background: #edc5a7"></i
+              ><i style="background: #292e3b"></i
+              ><span>Calm · luminous · precise</span>
+            </div>
+          </div>
+        </article>
+        <article class="direction" data-direction="b">
+          <div class="direction-heading">
+            <span class="letter">B</span>
+            <div>
+              <h2>Afterhours</h2>
+              <p>GRAPHITE / CITRUS / DEPTH</p>
+            </div>
+          </div>
+          <div class="phone afterhours" data-theme="b">
+            <div class="status">
+              <b>10:41</b><span>▮▮▮ &nbsp;◔ &nbsp;▰</span>
+            </div>
+            <div class="screen-content"></div>
+            <nav
+              class="dock glass"
+              aria-label="Afterhours preview navigation"
+            ></nav>
+            <div class="home-indicator"></div>
+          </div>
+          <div class="concept-copy">
+            <h3>A campus with a pulse.</h3>
+            <p>
+              A compact dark dashboard with smoked-glass navigation. Citrus
+              highlights the next class; amber flags attendance risk.
+            </p>
+            <div class="swatches">
+              <i style="background: #191c1a"></i
+              ><i style="background: #454b3b"></i
+              ><i style="background: #e3f49b"></i
+              ><i style="background: #a9a1db"></i
+              ><span>Immersive · expressive · focused</span>
+            </div>
+          </div>
+        </article>
+        <article class="direction" data-direction="c">
+          <div class="direction-heading">
+            <span class="letter">C</span>
+            <div>
+              <h2>Fieldwork</h2>
+              <p>PHOTOGRAPHY / INK / HUMAN</p>
+            </div>
+          </div>
+          <div class="phone fieldwork" data-theme="c">
+            <div class="status">
+              <b>10:41</b><span>▮▮▮ &nbsp;◔ &nbsp;▰</span>
+            </div>
+            <div class="screen-content"></div>
+            <nav
+              class="dock glass"
+              aria-label="Fieldwork preview navigation"
+            ></nav>
+            <div class="home-indicator"></div>
+          </div>
+          <div class="concept-copy">
+            <h3>More life between lectures.</h3>
+            <p>
+              A VIT Bhopal photographic header, forest-green surfaces and a
+              quiet glass dock. The day’s information occupies the main screen.
+            </p>
+            <div class="swatches">
+              <i style="background: #eef0e6"></i
+              ><i style="background: #2e4238"></i
+              ><i style="background: #aeb8a0"></i
+              ><i style="background: #d3a26b"></i
+              ><span>Social · atmospheric · editorial</span>
+            </div>
+          </div>
+        </article>
+        <article class="direction" data-direction="d">
+          <div class="direction-heading">
+            <span class="letter">D</span>
+            <div>
+              <h2>Current</h2>
+              <p>COBALT / CHROME / CAMPUS ENERGY</p>
+            </div>
+          </div>
+          <div class="phone current" data-theme="d">
+            <div class="status">
+              <b>10:41</b><span>▮▮▮ &nbsp;◔ &nbsp;▰</span>
+            </div>
+            <div class="screen-content"></div>
+            <nav
+              class="dock glass"
+              aria-label="Current preview navigation"
+            ></nav>
+            <div class="home-indicator"></div>
+          </div>
+          <div class="concept-copy">
+            <h3>Your all-access campus.</h3>
+            <p>
+              A compact cobalt header over a clear campus dashboard. Classes,
+              meals and actions come first; the pass lives in your profile.
+            </p>
+            <div class="swatches">
+              <i style="background: #254dec"></i
+              ><i style="background: #c9d9ff"></i
+              ><i style="background: #f2f4f9"></i
+              ><i style="background: #ff784f"></i
+              ><span>Confident · playful · unmistakable</span>
+            </div>
+          </div>
+        </article>
+      </section>
+      <section class="decision">
+        <span class="eyebrow">WHICH FEELS LIKE VITBUDDY?</span>
+        <h2>Start with what you need to know today.</h2>
+        <p>
+          Every direction now has the same application structure. Compare how
+          quickly you can find lunch, locate your next class, spot an attendance
+          issue and discover an event. Visual style should help those tasks.
+        </p>
+      </section>
+      <details class="research">
+        <summary>
+          Research, references & implementation notes <span>↗</span>
+        </summary>
+        <div class="research-grid">
+          <div>
+            <h3>Material & interaction</h3>
+            <p>
+              Apple’s material guidance informs the floating navigation,
+              distinct content layer and readable surfaces. The mockups use
+              original HTML/CSS, layered highlights and backdrop blur; they do
+              not claim native optical refraction.
+            </p>
+            <a
+              href="https://developer.apple.com/videos/play/wwdc2025/219/"
+              target="_blank"
+              rel="noreferrer"
+              >Apple · Meet Liquid Glass ↗</a
+            ><a
+              href="https://liquidglassdesign.com/gallery/smart-home-app-liquid-glass"
+              target="_blank"
+              rel="noreferrer"
+              >Angel Villanueva · Smart Home study ↗</a
+            >
+          </div>
+          <div>
+            <h3>Art direction</h3>
+            <p>
+              Family’s tactile controls, Opal’s sculptural focus UI, and Cosmos’
+              photography-led discovery informed the studies. These are
+              interpretations for VITBuddy, not copied screens.
+            </p>
+            <a href="https://family.co/" target="_blank" rel="noreferrer"
+              >Family ↗</a
+            ><a href="https://opalapp.com/" target="_blank" rel="noreferrer"
+              >Opal ↗</a
+            ><a href="https://www.cosmos.so/" target="_blank" rel="noreferrer"
+              >Cosmos ↗</a
+            >
+          </div>
+          <div>
+            <h3>Built for Expo</h3>
+            <p>
+              Proposed implementation: native Expo GlassEffect on supported iOS
+              devices; Expo BlurView with a tinted fallback on Android. Keep
+              effects concentrated in controls and preserve reduced-motion and
+              reduced-transparency preferences.
+            </p>
+            <a
+              href="https://docs.expo.dev/versions/v58.0.0/sdk/glass-effect/"
+              target="_blank"
+              rel="noreferrer"
+              >Expo SDK 58 · GlassEffect ↗</a
+            ><a
+              href="https://docs.expo.dev/versions/v58.0.0/sdk/blur-view/"
+              target="_blank"
+              rel="noreferrer"
+              >Expo SDK 58 · BlurView ↗</a
+            >
+          </div>
+        </div>
+      </details>
+      <footer>
+        VITBuddy / Design exploration · October 2026<span
+          >Sample content · Option C uses your chosen VIT Bhopal photo.</span
+        >
+      </footer>
+    </main>
+    <script src="preview.js"></script>
+  </body>
+</html>

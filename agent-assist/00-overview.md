@@ -11,6 +11,7 @@
 | `04-api-reference.md` | Every HTTP endpoint: method, path, auth, request, response, errors |
 | `05-flutter-app-blueprint.md` | Flutter project structure, state management, offline caching, secure viewer |
 | `06-build-order.md` | Milestone-by-milestone implementation sequence |
+| `08-expo-app-blueprint.md` | User-directed Expo replacement, design, local demo scope, integration boundaries |
 
 **Rule for implementers: do not deviate from this spec. If something is ambiguous, the convention sections below decide it. Do not invent alternative libraries, folder layouts, or response shapes.**
 
@@ -40,6 +41,8 @@
 **Single datastore: PostgreSQL 16.** No Redis in v1. OTPs, rate-limit counters, and refresh tokens live in Postgres tables. This is deliberate: one store, one backup story, one failure mode.
 
 ### Frontend
+**2026-10-21 user-directed revision:** new frontend development uses Expo / React Native / TypeScript in `mobile/`. The existing Flutter client in `app/` is retained as a legacy reference. The Expo implementation, visual system, demo boundaries, and integration plan are defined in `08-expo-app-blueprint.md`; that document supersedes Flutter-specific choices below for `mobile/` only. API and database contracts remain unchanged.
+
 | Concern | Choice |
 |---------|--------|
 | Framework | Flutter 3.22+, Dart 3.4+ |

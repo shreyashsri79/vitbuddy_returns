@@ -1,0 +1,137 @@
+export type Profile = {
+  full_name: string;
+  reg_no: string;
+  email: string;
+  hostel_block: string;
+  room_no: string;
+  branch: string;
+  semester_index: number;
+  mess_caterer: string;
+};
+export type Course = {
+  id: string;
+  course_code: string;
+  course_title: string;
+  faculty_name: string;
+  slot_code: string;
+  room: string;
+  color: string;
+  attended: number;
+  total: number;
+  credits: number;
+  earned: number;
+  remaining: number;
+};
+export type Vendor = {
+  id: string;
+  name: string;
+  location: string;
+  is_open: boolean;
+  avg_prep_seconds: number;
+  queue_length: number;
+  image: "noodles" | "coffee" | "sandwich" | "pizza";
+  tagline: string;
+};
+export type MenuItem = {
+  id: string;
+  vendor_id: string;
+  name: string;
+  description: string;
+  price_paise: number;
+  is_available: boolean;
+  is_veg: boolean;
+  category: string;
+};
+export type CartLine = MenuItem & { quantity: number };
+export type Order = {
+  id: string;
+  short_code: string;
+  vendor_name: string;
+  status:
+    "placed" | "accepted" | "preparing" | "ready" | "completed" | "cancelled";
+  total_paise: number;
+  created_at: string;
+  items: { name_snapshot: string; price_paise: number; quantity: number }[];
+};
+export type Post = {
+  id: string;
+  type: "general" | "project_recruit" | "slot_notice";
+  title: string;
+  body: string;
+  author: string;
+  reg_no: string;
+  score: number;
+  course_code?: string;
+  slot_code?: string;
+  comments: { id: string; author: string; body: string }[];
+  created_at: string;
+};
+export type CampusEvent = {
+  id: string;
+  title: string;
+  club: string;
+  category: string;
+  venue: string;
+  day_offset: number;
+  month_label: string;
+  color: string;
+  summary: string;
+  seats: number;
+  mode: "free_register" | "none";
+};
+export type Listing = {
+  id: string;
+  title: string;
+  category: string;
+  price_paise: number;
+  description: string;
+  seller: string;
+  image: "headphones" | "books" | "bike";
+  condition: string;
+  owned?: boolean;
+  sold?: boolean;
+};
+export type Trip = {
+  id: string;
+  destination: string;
+  origin: string;
+  day_offset: number;
+  time: string;
+  seats_total: number;
+  members_count: number;
+  creator: string;
+  notes: string;
+  departs_at?: string;
+  owned?: boolean;
+  cancelled?: boolean;
+};
+export type LostItem = {
+  id: string;
+  kind: "lost" | "found";
+  title: string;
+  location: string;
+  description: string;
+  author: string;
+  owned?: boolean;
+  resolved?: boolean;
+};
+export type LocalState = {
+  version: 1;
+  profile: Profile;
+  courses: Course[];
+  cart: CartLine[];
+  orders: Order[];
+  posts: Post[];
+  listings: Listing[];
+  trips: Trip[];
+  lost_found: LostItem[];
+  votes: Record<string, number>;
+  registrations: string[];
+  joined_trips: string[];
+  saved: string[];
+  attendance_logs: Record<string, "present" | "absent">;
+  chats: Record<string, { author: string; body: string }[]>;
+  notifications_read: boolean;
+  onboarded: boolean;
+  leaves: { text: string; created_at: string }[];
+};

@@ -2,6 +2,8 @@
 
 Source of truth for all visual/interaction decisions in the Flutter app. Extends docs 05; where they conflict on UI structure, this doc wins.
 
+The user requested a fresh Expo visual direction on 2026-10-21. This document remains the legacy Flutter reference; `08-expo-app-blueprint.md` defines the replacement visual system for `mobile/`.
+
 ---
 
 ## 1. Global Navigation Architecture

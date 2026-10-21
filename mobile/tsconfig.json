@@ -1,0 +1,17 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "types": ["node", "react"],
+    "allowJs": false
+  },
+  "exclude": [
+    "node_modules",
+    "dist",
+    ".expo",
+    "test-results",
+    "playwright-report",
+    "android",
+    "ios"
+  ]
+}
