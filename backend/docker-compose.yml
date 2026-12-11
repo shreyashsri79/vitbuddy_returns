@@ -5,13 +5,17 @@ services:
       - "80:8080" # Flutter app talks to http://localhost:80
     environment:
       CC_ENV: dev
+      CC_GEMINI_API_KEY: ${CC_GEMINI_API_KEY:-}
+      CC_GEMINI_MODEL: ${CC_GEMINI_MODEL:-gemini-3.1-flash-lite}
+      CC_TIMETABLE_SCAN_DEV_TOKEN: ${CC_TIMETABLE_SCAN_DEV_TOKEN:-}
       CC_DATABASE_URL: postgres://vitbuddy:vitbuddy@postgres:5432/vitbuddy?sslmode=disable
       # Dev-only key so tokens survive container restarts. NEVER reuse outside local dev.
       CC_JWT_PRIVATE_KEY: 8Q8r46AXuZFcxOo1zTIi/El0Pvl9S/gkaArcwAgCAW8=
       CC_SMTP_HOST: mailhog:1025
-      # Any OTP code accepted (real email lands later with Google sign-in).
-      # OTPs still visible in mailhog at localhost:8025 if you want them.
-      CC_OTP_BYPASS: "true"
+      CC_GOOGLE_CLIENT_IDS: ${CC_GOOGLE_CLIENT_IDS:-}
+      CC_CORS_ALLOWED_ORIGINS: ${CC_CORS_ALLOWED_ORIGINS:-http://localhost:8081}
+      # Legacy OTP bypass is opt-in; Google always verifies real ID tokens.
+      CC_OTP_BYPASS: ${CC_OTP_BYPASS:-false}
       # Server reaches MinIO via the compose network; presigned URLs are
       # signed for localhost:9000 so the Flutter app on the host can use them.
       CC_S3_ENDPOINT: http://minio:9000
@@ -46,7 +50,9 @@ services:
       retries: 10
 
   minio:
-    image: minio/minio:latest
+    build:
+      context: .
+      dockerfile: docker/minio.Dockerfile
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: minioadmin
@@ -57,7 +63,7 @@ services:
     volumes:
       - miniodata:/data
     healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
+      test: ["CMD", "wget", "-qO-", "http://localhost:9000/minio/health/ready"]
       interval: 5s
       timeout: 3s
       retries: 10

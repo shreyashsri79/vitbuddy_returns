@@ -2,6 +2,7 @@ export type Profile = {
   full_name: string;
   reg_no: string;
   email: string;
+  residence_type: "hosteler" | "day_scholar";
   hostel_block: string;
   room_no: string;
   branch: string;

@@ -5,3 +5,4 @@ docker-compose.yml
 **/*_test.go
 *.md
 .env
+.env.*

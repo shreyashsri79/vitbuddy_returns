@@ -130,3 +130,23 @@ After selection, establish shared tokens/material components and update `agent-a
 The studies above are archived explorations. The current implementation is the Expo app at **http://localhost:8081**, with all five saved palettes. This revision responds to the request for a less generic interface: the floating dock uses glass, while Study is composed around subjects, documents and a working calendar. Papers use compact rows, notes use original diagram covers, and FFCS relates course choices directly to coloured timetable cells. Midnight uses dark content surfaces. The home keeps the VIT Bhopal photograph and gives the next class a clearer focal point.
 
 Current screenshots: [phone resources](../screenshots/rethink-resources-phone.png), [phone notes](../screenshots/rethink-notes-phone.png), [desktop library](../screenshots/rethink-resources-desktop.png), [desktop planner](../screenshots/rethink-ffcs-desktop.png). These are captures of the working app, not separate mockups. Native glass and hardware performance still require device checks.
+
+## Campus print language — live exploration, 22 October 2026
+
+Approved composition checkpoint: **`da9091f`**. The next exploration is implemented in the live Expo preview at **http://localhost:8081**. The user's image feedback made a shared illustration language the focus of this pass.
+
+The nine service objects now share two inks, cream cutout edges, an offset color layer and small print marks. Theme accents recolor the family together. Photography receives a matching print border and overlapping illustration; event covers use stronger poster palettes, rules and dot textures. The top campus photograph stays unblurred, and the floating dock retains glass. These are original editable vectors rather than a stock PNG pack. No new raster asset or image-generation service was needed.
+
+The visual principle is **campus print studio**: illustrations, photographic prints and event posters belong to one student publication. Keep operational text upright and legible; concentrate the expressive treatment in images and headings. Future extensions can carry the same rules to timetable tickets and subject artwork. Avoid unrelated illustration styles or random decorative stickers.
+
+Research: [Spotify's Wrapped campaign design](https://newsroom.spotify.com/2025-12-03/wrapped-marketing-campaign/) informed the limited-palette print/collage approach. [Nike Run Club](https://www.nike.com/nrc-app) was reviewed for its emphasis on personal statistics and practical tasks. No brand artwork or screenshots are redistributed.
+
+Implementation: `src/ui/illustrations.tsx`, `photo-print.tsx`, `event-cover.tsx`, shared workspace navigation, Today and Food. Native rendering still requires a device check. Browser previews: `screenshots/campus-print-*.png`.
+
+Validation: TypeScript and ESLint are clean, all 21 browser scenarios pass, and phone/desktop visual checks report no console errors or horizontal page overflow. This art pass remains uncommitted after the approved checkpoint.
+
+## Motion pass — 22 October 2026
+
+The live app now uses short content reveals, a sliding glass-dock selection, damped press feedback, meal transitions and toast entrances. Movement is limited to transform/opacity. The shared motion provider follows OS reduced motion, including changes while an animation is running; navigation and content updates stay immediate. No runtime dependency was added.
+
+[Phone motion recording](../screenshots/motion-preview.webm) · [Resting phone screenshot](../screenshots/motion-today.png). The recording is from the browser preview; native animations and glass still require device validation. Implementation and timing rules are documented in `agent-assist/08-expo-app-blueprint.md`.

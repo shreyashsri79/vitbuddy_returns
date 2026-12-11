@@ -41,17 +41,22 @@ export function Atmosphere() {
             colors={
               theme.dark
                 ? [`${c.paper}9c`, `${c.paper}b8`, c.paper]
-                : [`${c.paper}c0`, `${c.paper}b8`, c.paper]
+                : [`${c.paper}66`, `${c.paper}1f`, c.paper]
             }
-            locations={[0, 0.35, 1]}
+            locations={theme.dark ? [0, 0.35, 1] : [0, 0.4, 1]}
             start={{ x: 0, y: 0 }}
             end={{ x: 0, y: 1 }}
             style={StyleSheet.absoluteFill}
           />
           <LinearGradient
-            colors={[`${c.peach}28`, "#ffffff00", "#ffffff00"]}
-            start={{ x: 1, y: 0 }}
-            end={{ x: 0, y: 1 }}
+            colors={
+              theme.dark
+                ? [`${c.peach}28`, "#ffffff00", "#ffffff00"]
+                : [`${c.paper}99`, `${c.paper}33`, `${c.paper}00`]
+            }
+            locations={theme.dark ? [0, 0.5, 1] : [0, 0.52, 1]}
+            start={theme.dark ? { x: 1, y: 0 } : { x: 0, y: 0 }}
+            end={theme.dark ? { x: 0, y: 1 } : { x: 1, y: 0 }}
             style={StyleSheet.absoluteFill}
           />
         </View>

@@ -1,0 +1,184 @@
+{
+  "text": "Course Code          Course Title                                Credits          Slot                                      Faculty                            Room\n\nCSE1001                Programming                                3                   A11+A12+A13                         Dr Rao                              AB101\n\nMAT1001                Calculus                                        4                    B11+B12+B13                         Dr Sen                                AB202\n",
+  "words": [
+    {
+      "text": "Course",
+      "confidence": 95,
+      "x0": 43,
+      "y0": 137,
+      "x1": 187,
+      "y1": 172
+    },
+    {
+      "text": "Code",
+      "confidence": 96,
+      "x0": 202,
+      "y0": 137,
+      "x1": 307,
+      "y1": 172
+    },
+    {
+      "text": "Course",
+      "confidence": 96,
+      "x0": 452,
+      "y0": 137,
+      "x1": 595,
+      "y1": 172
+    },
+    {
+      "text": "Title",
+      "confidence": 96,
+      "x0": 610,
+      "y0": 137,
+      "x1": 695,
+      "y1": 172
+    },
+    {
+      "text": "Credits",
+      "confidence": 95,
+      "x0": 1168,
+      "y0": 133,
+      "x1": 1312,
+      "y1": 186
+    },
+    {
+      "text": "Slot",
+      "confidence": 96,
+      "x0": 1460,
+      "y0": 133,
+      "x1": 1537,
+      "y1": 186
+    },
+    {
+      "text": "Faculty",
+      "confidence": 96,
+      "x0": 2103,
+      "y0": 133,
+      "x1": 2247,
+      "y1": 186
+    },
+    {
+      "text": "Room",
+      "confidence": 96,
+      "x0": 2670,
+      "y0": 137,
+      "x1": 2785,
+      "y1": 172
+    },
+    {
+      "text": "CSE1001",
+      "confidence": 90,
+      "x0": 43,
+      "y0": 337,
+      "x1": 230,
+      "y1": 372
+    },
+    {
+      "text": "Programming",
+      "confidence": 95,
+      "x0": 453,
+      "y0": 333,
+      "x1": 722,
+      "y1": 386
+    },
+    {
+      "text": "3",
+      "confidence": 96,
+      "x0": 1168,
+      "y0": 338,
+      "x1": 1190,
+      "y1": 372
+    },
+    {
+      "text": "A11+A12+A13",
+      "confidence": 89,
+      "x0": 1459,
+      "y0": 337,
+      "x1": 1759,
+      "y1": 372
+    },
+    {
+      "text": "Dr",
+      "confidence": 95,
+      "x0": 2103,
+      "y0": 337,
+      "x1": 2148,
+      "y1": 372
+    },
+    {
+      "text": "Rao",
+      "confidence": 95,
+      "x0": 2163,
+      "y0": 337,
+      "x1": 2242,
+      "y1": 372
+    },
+    {
+      "text": "AB101",
+      "confidence": 89,
+      "x0": 2668,
+      "y0": 337,
+      "x1": 2797,
+      "y1": 372
+    },
+    {
+      "text": "MAT1001",
+      "confidence": 92,
+      "x0": 45,
+      "y0": 537,
+      "x1": 237,
+      "y1": 572
+    },
+    {
+      "text": "Calculus",
+      "confidence": 96,
+      "x0": 452,
+      "y0": 537,
+      "x1": 623,
+      "y1": 572
+    },
+    {
+      "text": "4",
+      "confidence": 96,
+      "x0": 1168,
+      "y0": 538,
+      "x1": 1191,
+      "y1": 572
+    },
+    {
+      "text": "B11+B12+B13",
+      "confidence": 90,
+      "x0": 1462,
+      "y0": 537,
+      "x1": 1759,
+      "y1": 572
+    },
+    {
+      "text": "Dr",
+      "confidence": 96,
+      "x0": 2103,
+      "y0": 537,
+      "x1": 2148,
+      "y1": 572
+    },
+    {
+      "text": "Sen",
+      "confidence": 96,
+      "x0": 2162,
+      "y0": 537,
+      "x1": 2237,
+      "y1": 572
+    },
+    {
+      "text": "AB202",
+      "confidence": 92,
+      "x0": 2668,
+      "y0": 537,
+      "x1": 2804,
+      "y1": 572
+    }
+  ],
+  "width": 3000,
+  "height": 900,
+  "elapsed_ms": 1072
+}

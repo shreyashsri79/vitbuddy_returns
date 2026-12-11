@@ -12,8 +12,10 @@ import (
 )
 
 type Handler struct {
-	svc      *Service
-	validate *validator.Validate
+	svc            *Service
+	validate       *validator.Validate
+	browserOrigins []string
+	secureCookies  bool
 }
 
 func NewHandler(svc *Service) *Handler {
@@ -110,34 +112,6 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 }
 
 // POST /auth/refresh
-func (h *Handler) Refresh(w http.ResponseWriter, r *http.Request) {
-	req, err := decode[refreshReq](h, r)
-	if err != nil {
-		respond.Error(w, err)
-		return
-	}
-	tokens, err := h.svc.Refresh(r.Context(), req.RefreshToken)
-	if err != nil {
-		respond.Error(w, err)
-		return
-	}
-	respond.JSON(w, http.StatusOK, map[string]any{"tokens": tokens})
-}
-
-// POST /auth/logout
-func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
-	req, err := decode[refreshReq](h, r)
-	if err != nil {
-		respond.Error(w, err)
-		return
-	}
-	if err := h.svc.Logout(r.Context(), req.RefreshToken); err != nil {
-		respond.Error(w, err)
-		return
-	}
-	respond.JSON(w, http.StatusOK, map[string]bool{"logged_out": true})
-}
-
 // POST /auth/forgot-password — always 200 (spec 04 §1.7)
 func (h *Handler) ForgotPassword(w http.ResponseWriter, r *http.Request) {
 	req, err := decode[forgotReq](h, r)

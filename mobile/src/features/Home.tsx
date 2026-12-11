@@ -1,3 +1,5 @@
+import { useAuth } from "../auth/provider";
+import { MotionView, MotionPressable as Pressable } from "../ui/motion";
 import { router } from "expo-router";
 import {
   ArrowUpRight,
@@ -7,20 +9,13 @@ import {
   Compass,
   GraduationCap,
   MapPin,
-  ShoppingBag,
   Utensils,
 } from "lucide-react-native";
 import { useState } from "react";
-import {
-  Image,
-  Pressable,
-  ScrollView,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { ScrollView, View, useWindowDimensions } from "react-native";
 import { ServiceGlyph, Glyph } from "../ui/illustrations";
 import { EventCover } from "../ui/event-cover";
-import { photos } from "../ui/art";
+import { PhotoPrint } from "../ui/photo-print";
 import { events, timetable, vendors } from "../data/fixtures";
 import messData from "../data/mess.json";
 import { useStore } from "../data/store";
@@ -35,6 +30,7 @@ export default function Home() {
   const { colors: c } = useTheme();
   const { t, locale } = useLanguage();
   const { state } = useStore();
+  const { account } = useAuth();
   const { width } = useWindowDimensions();
   const wide = width >= 1100;
   const now = useCampusNow();
@@ -61,12 +57,11 @@ export default function Home() {
   const risk = state.courses.filter(
     (course) => attendance(course.attended, course.total).percentage < 75,
   );
-  const active = state.orders.find(
-    (order) => !["completed", "cancelled", "refunded"].includes(order.status),
-  );
   const greeting =
     minutes < 720 ? "Morning" : minutes < 1020 ? "Afternoon" : "Evening";
-  const firstName = state.profile.full_name.split(" ")[0];
+  const firstName = (account?.user.full_name ?? state.profile.full_name).split(
+    " ",
+  )[0];
   const shortcuts: { label: string; glyph: Glyph; onPress: () => void }[] = [
     {
       label: "Study resources",
@@ -74,9 +69,9 @@ export default function Home() {
       onPress: () => go("/study", "Resources"),
     },
     {
-      label: "Pre-order",
+      label: "Campus menus",
       glyph: "coffee",
-      onPress: () => go("/food", "Pre-order"),
+      onPress: () => go("/food", "Campus menus"),
     },
     {
       label: "Marketplace",
@@ -119,27 +114,6 @@ export default function Home() {
             }).format(now)}
           </Txt>
         </View>
-        {active && (
-          <Card
-            onPress={() => openDetail("order", active.id)}
-            style={{ padding: 14, backgroundColor: c.sage, borderWidth: 0 }}
-          >
-            <Row>
-              <ShoppingBag size={22} color={c.green} />
-              <View style={{ flex: 1 }}>
-                <Txt size={15} weight="bold" color={c.green}>
-                  {active.status === "ready"
-                    ? "Your food is ready!"
-                    : "Something good is cooking."}
-                </Txt>
-                <Txt size={12} color={c.green} translate={false}>
-                  {active.vendor_name} · {active.short_code}
-                </Txt>
-              </View>
-              <ChevronRight size={18} color={c.green} />
-            </Row>
-          </Card>
-        )}
         <View style={{ flexDirection: wide ? "row" : "column", gap: 20 }}>
           <View style={{ flex: wide ? 1.15 : undefined, gap: 12 }}>
             <View>
@@ -181,11 +155,14 @@ export default function Home() {
                 <Row style={{ alignItems: "center", gap: 12 }}>
                   <View style={{ flex: 1, gap: 8 }}>
                     <Txt
-                      size={27}
+                      size={wide ? 34 : 27}
                       weight="heading"
                       color={c.ink}
                       translate={false}
-                      style={{ lineHeight: 33, letterSpacing: -0.6 }}
+                      style={{
+                        lineHeight: wide ? 40 : 33,
+                        letterSpacing: -0.6,
+                      }}
                     >
                       {course
                         ? course.course_title
@@ -208,7 +185,7 @@ export default function Home() {
                       </Txt>
                     )}
                   </View>
-                  <ServiceGlyph kind="books" size={76} />
+                  <ServiceGlyph kind="books" size={width < 360 ? 76 : 96} />
                 </Row>
                 {!!upcoming[1] && (
                   <Row
@@ -300,91 +277,97 @@ export default function Home() {
               </Pressable>
             </Row>
           </View>
-          <View style={{ flex: wide ? 1 : undefined }}>
-            <Section
-              title={menuDay === day ? "Today’s mess" : "Tomorrow’s mess"}
-              action="Full menu"
-              onPress={() => go("/food", "Mess menu")}
-            />
-            <View style={{ gap: 0 }}>
-              <Row
-                style={{
-                  gap: 0,
-                  borderBottomWidth: 1,
-                  borderColor: `${c.ink}20`,
-                }}
-              >
-                {meals.map((meal) => (
-                  <Pressable
-                    key={meal.key}
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: selected.key === meal.key }}
-                    aria-selected={selected.key === meal.key}
-                    onPress={() => setChosenMeal(meal.key)}
-                    style={{
-                      flex: 1,
-                      minHeight: 44,
-                      justifyContent: "center",
-                      alignItems: "center",
-                      borderBottomWidth: 2,
-                      borderColor:
-                        selected.key === meal.key ? c.action : "transparent",
-                    }}
-                  >
-                    <Txt
-                      size={12}
-                      weight={selected.key === meal.key ? "bold" : "body"}
-                      color={selected.key === meal.key ? c.orange : c.muted}
-                    >
-                      {meal.label}
-                    </Txt>
-                  </Pressable>
-                ))}
-              </Row>
-              <Row style={{ paddingVertical: 18, gap: 12 }}>
-                <ServiceGlyph kind="food" size={72} />
-                <View style={{ flex: 1, gap: 6 }}>
-                  <Txt
-                    size={13}
-                    weight="bold"
-                    color={c.orange}
-                    translate={false}
-                  >
-                    {selected.time}
-                  </Txt>
-                  <Txt
-                    size={14}
-                    numberOfLines={2}
-                    style={{ textTransform: "capitalize", lineHeight: 21 }}
-                    translate={false}
-                  >
-                    {dishes
-                      ? dishes
-                          .split(/[,·]/)
-                          .slice(0, 4)
-                          .map((x) => x.trim().toLowerCase())
-                          .join(" · ")
-                      : t("Menu unavailable. Check again later.")}
-                  </Txt>
-                </View>
-              </Row>
-              {wide && (
+          {state.profile.residence_type !== "day_scholar" && (
+            <View style={{ flex: wide ? 1 : undefined }}>
+              <Section
+                title={menuDay === day ? "Today’s mess" : "Tomorrow’s mess"}
+                action="Full menu"
+                onPress={() => go("/food", "Mess menu")}
+              />
+              <View style={{ gap: 0 }}>
                 <Row
                   style={{
-                    padding: 16,
-                    borderTopWidth: 1,
-                    borderColor: c.line,
-                    justifyContent: "space-between",
+                    gap: 0,
+                    borderBottomWidth: 1,
+                    borderColor: `${c.ink}20`,
                   }}
                 >
-                  <Txt size={12} color={c.muted} translate={false}>
-                    {state.profile.mess_caterer.replace(/_/g, " ")}
-                  </Txt>
-                  <Utensils size={15} color={c.muted} />
+                  {meals.map((meal) => (
+                    <Pressable
+                      key={meal.key}
+                      accessibilityRole="tab"
+                      accessibilityState={{
+                        selected: selected.key === meal.key,
+                      }}
+                      aria-selected={selected.key === meal.key}
+                      onPress={() => setChosenMeal(meal.key)}
+                      style={{
+                        flex: 1,
+                        minHeight: 44,
+                        justifyContent: "center",
+                        alignItems: "center",
+                        borderBottomWidth: 2,
+                        borderColor:
+                          selected.key === meal.key ? c.action : "transparent",
+                      }}
+                    >
+                      <Txt
+                        size={12}
+                        weight={selected.key === meal.key ? "bold" : "body"}
+                        color={selected.key === meal.key ? c.orange : c.muted}
+                      >
+                        {meal.label}
+                      </Txt>
+                    </Pressable>
+                  ))}
                 </Row>
-              )}
+                <MotionView trigger={selected.key} compact>
+                  <Row style={{ paddingVertical: 18, gap: 12 }}>
+                    <ServiceGlyph kind="food" size={88} />
+                    <View style={{ flex: 1, gap: 6 }}>
+                      <Txt
+                        size={13}
+                        weight="bold"
+                        color={c.orange}
+                        translate={false}
+                      >
+                        {selected.time}
+                      </Txt>
+                      <Txt
+                        size={14}
+                        numberOfLines={2}
+                        style={{ textTransform: "capitalize", lineHeight: 21 }}
+                        translate={false}
+                      >
+                        {dishes
+                          ? dishes
+                              .split(/[,·]/)
+                              .slice(0, 4)
+                              .map((x) => x.trim().toLowerCase())
+                              .join(" · ")
+                          : t("Menu unavailable. Check again later.")}
+                      </Txt>
+                    </View>
+                  </Row>
+                </MotionView>
+                {wide && (
+                  <Row
+                    style={{
+                      padding: 16,
+                      borderTopWidth: 1,
+                      borderColor: c.line,
+                      justifyContent: "space-between",
+                    }}
+                  >
+                    <Txt size={12} color={c.muted} translate={false}>
+                      {state.profile.mess_caterer.replace(/_/g, " ")}
+                    </Txt>
+                    <Utensils size={15} color={c.muted} />
+                  </Row>
+                )}
+              </View>
             </View>
-          </View>
+          )}
         </View>
         <Row style={{ alignItems: "stretch", gap: 8 }}>
           {shortcuts.map((item) => (
@@ -401,7 +384,7 @@ export default function Home() {
                 opacity: pressed ? 0.6 : 1,
               })}
             >
-              <ServiceGlyph kind={item.glyph} size={52} />
+              <ServiceGlyph kind={item.glyph} size={width < 360 ? 58 : 68} />
               <Txt size={12} weight="medium" style={{ textAlign: "center" }}>
                 {item.label}
               </Txt>
@@ -430,7 +413,13 @@ export default function Home() {
                   gap: 9,
                 }}
               >
-                <View style={{ borderRadius: 20, overflow: "hidden" }}>
+                <View
+                  style={{
+                    borderWidth: 1,
+                    borderColor: c.ink,
+                    overflow: "hidden",
+                  }}
+                >
                   <EventCover
                     title={event.title}
                     category={event.category}
@@ -459,9 +448,9 @@ export default function Home() {
         </View>
         <View>
           <Section
-            title="Order ahead"
-            action="Pre-order"
-            onPress={() => go("/food", "Pre-order")}
+            title="Campus menus"
+            action="Campus menus"
+            onPress={() => go("/food", "Campus menus")}
           />
           <ScrollView
             horizontal
@@ -477,17 +466,12 @@ export default function Home() {
                   onPress={() => openDetail("vendor", vendor.id)}
                   style={{ width: wide ? 260 : 166, gap: 7 }}
                 >
-                  <Image
-                    source={photos[vendor.image]}
-                    style={{ width: "100%", height: 120, borderRadius: 18 }}
-                    accessible={false}
-                  />
+                  <PhotoPrint photo={vendor.image} height={130} />
                   <Txt size={15} weight="bold" translate={false}>
                     {vendor.name}
                   </Txt>
-                  <Txt size={12} color={c.muted}>
-                    {Math.round(vendor.avg_prep_seconds / 60)} min prep ·{" "}
-                    {vendor.queue_length} in queue
+                  <Txt size={12} color={c.muted} translate={false}>
+                    {vendor.location}
                   </Txt>
                 </Pressable>
               ))}
@@ -508,7 +492,6 @@ export default function Home() {
                 kind: "faculty",
               },
               { label: "Lost & found", icon: Compass, kind: "lost" },
-              { label: "My orders", icon: ShoppingBag, kind: "orders" },
             ].map((item, i) => (
               <Pressable
                 key={item.kind}
@@ -535,7 +518,9 @@ export default function Home() {
         <Row style={{ gap: 6 }}>
           <Check size={13} color={c.muted} />
           <Txt size={11} color={c.muted}>
-            Local demo · Historical mess reference
+            {state.profile.residence_type === "day_scholar"
+              ? "Local demo"
+              : "Local demo · Historical mess reference"}
           </Txt>
         </Row>
       </View>

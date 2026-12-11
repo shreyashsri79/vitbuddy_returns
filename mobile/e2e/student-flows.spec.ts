@@ -41,26 +41,127 @@ test("desktop navigation, event registration and persistence", async ({
   expect(errors).toEqual([]);
 });
 
-test("food order keeps paise totals and moves from checkout to pickup", async ({
+test("food supports a planning cart and old order links cannot place orders", async ({
   page,
 }) => {
-  await page.goto("/detail?kind=vendor&id=v1");
+  await page.goto("/food?tab=Campus%20menus");
   await expect(
-    page.getByText("The Noodle Stop", { exact: true }),
+    page.getByText("Add favourites from different shops to one cart."),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Add", exact: true }).first().click();
-  await page.getByRole("button", { name: "Add one Classic Maggi" }).click();
-  await page.getByRole("button", { name: /View cart.*₹80/ }).click();
-  await page.getByRole("button", { name: "Place demo order · ₹80" }).click();
-  await expect(page.getByText("Good things are cooking.")).toBeVisible();
-  await expect(page.getByText("2 × Classic Maggi")).toBeVisible();
-  await expect(page.getByText("Your break is ready.")).toBeVisible({
-    timeout: 40000,
-  });
-  await page.getByRole("button", { name: "Simulate pickup" }).click();
-  await expect(page.getByText("Hope that hit the spot.")).toBeVisible();
+  await expect(
+    page.getByRole("tab", { name: "Gatepass", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "My orders", exact: true }),
+  ).toHaveCount(0);
+  await page.getByRole("button").filter({ hasText: "The Noodle Stop" }).click();
+  await expect(page.getByText("Classic Maggi", { exact: true })).toBeVisible();
+  await expect(page.getByText("₹40", { exact: true }).first()).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Add Classic Maggi", exact: true }),
+  ).toBeVisible();
+  for (const kind of ["order", "orders"]) {
+    await page.goto(`/detail?kind=${kind}`);
+    await expect(page.getByText("Menus only, for now.")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /Place.*order/ }),
+    ).toHaveCount(0);
+  }
+});
+
+test("universal cart persists items grouped by shop and supports quantity edits", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/food?tab=Campus%20menus");
+  await page.getByRole("button", { name: "Cart · 0", exact: true }).click();
+  await expect(page.getByText("Your food run starts here.")).toBeVisible();
+  await page.goto("/detail?kind=vendor&id=v1");
+  await page
+    .getByRole("button", { name: "Add Classic Maggi", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Add one Classic Maggi", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Add Chilli Paneer", exact: true }),
+  ).toBeDisabled();
+  await page.goto("/detail?kind=vendor&id=v2");
+  await page
+    .getByRole("button", { name: "Add Cold Coffee", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "View cart · 3 items · ₹140", exact: true })
+    .click();
+  const coffee = page.getByTestId("cart-shop-v2");
+  const noodles = page.getByTestId("cart-shop-v1");
+  await expect(coffee.getByText("Cold Coffee", { exact: true })).toBeVisible();
+  await expect(
+    noodles.getByText("Classic Maggi", { exact: true }),
+  ).toBeVisible();
+  await expect(coffee.getByText("₹60", { exact: true }).last()).toBeVisible();
+  await expect(noodles.getByText("₹80", { exact: true }).last()).toBeVisible();
+  await expect(page.getByText("₹140", { exact: true })).toBeVisible();
   await page.reload();
-  await expect(page.getByText("Hope that hit the spot.")).toBeVisible();
+  await expect(page.getByText("₹140", { exact: true })).toBeVisible();
+  await noodles
+    .getByRole("button", { name: "Remove one Classic Maggi" })
+    .click();
+  await expect(page.getByText("₹100", { exact: true })).toBeVisible();
+  await coffee.getByRole("button", { name: "Remove one Cold Coffee" }).click();
+  await expect(coffee).toHaveCount(0);
+  await expect(noodles).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBeTruthy();
+  await page.getByRole("button", { name: "Clear cart", exact: true }).click();
+  await expect(page.getByText("Your food run starts here.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Your food run starts here.")).toBeVisible();
+});
+
+test("day scholar signup skips hostel fields, persists and hides mess until changed back", async ({
+  page,
+}) => {
+  await page.goto("/onboarding");
+  await page.getByRole("button", { name: "Meet your campus buddy" }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("tab", { name: "Day scholar", exact: true }).click();
+  await expect(page.getByRole("textbox", { name: "Room number" })).toHaveCount(
+    0,
+  );
+  await page.getByRole("button", { name: "Make it my campus" }).click();
+  await expect(page.getByText("Your classes", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Today’s mess|Tomorrow’s mess/)).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByText("Your classes", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Full menu", exact: true }),
+  ).toHaveCount(0);
+  await page.goto("/food?tab=Mess%20menu");
+  await expect(
+    page.getByText("Add favourites from different shops to one cart."),
+  ).toBeVisible();
+  await expect(page.getByText("Mess menu", { exact: true })).toHaveCount(0);
+  await page.goto("/detail?kind=profile");
+  await expect(
+    page.getByRole("tab", { name: "Day scholar", exact: true }),
+  ).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("button", { name: "Save profile", exact: true }).click();
+  await expect(page.getByText("Your demo profile is saved.")).toBeVisible();
+  await page.getByRole("tab", { name: "Hosteler", exact: true }).click();
+  await page.getByRole("textbox", { name: "Hostel block" }).fill("Block 2");
+  await page.getByRole("textbox", { name: "Room number" }).fill("204");
+  await page.getByRole("button", { name: "Save profile", exact: true }).click();
+  await page.goto("/food");
+  await expect(
+    page.getByRole("tab", { name: "Mess menu", exact: true }),
+  ).toBeVisible();
+  await page.goto("/");
+  await expect(page.getByText(/Today’s mess|Tomorrow’s mess/)).toBeVisible();
 });
 
 test("attendance logs once and persists, composing supports replies", async ({
@@ -102,7 +203,7 @@ test("mobile navigation, trip toggle, directory search, and no horizontal page o
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(
-    page.getByRole("tab", { name: "Food & hostel", exact: true }),
+    page.getByRole("tab", { name: "Food", exact: true }),
   ).toBeVisible();
   await page.getByRole("tab", { name: "Campus", exact: true }).click();
   await page.getByRole("tab", { name: "Cab share", exact: true }).click();
@@ -129,6 +230,10 @@ test("onboarding validates campus details and completes a local profile", async 
 }) => {
   await page.goto("/onboarding");
   await page.getByRole("button", { name: "Meet your campus buddy" }).click();
+  await expect(
+    page.getByRole("textbox", { name: "University email" }),
+  ).toHaveValue("demo.22bce10045@vitbhopal.ac.in");
+  await page.getByRole("textbox", { name: "Full name" }).fill("");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(page.getByText(/Add your name, a @vitbhopal/)).toBeVisible();
   await page.getByRole("textbox", { name: "Full name" }).fill("Test Student");

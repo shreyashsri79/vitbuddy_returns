@@ -12,6 +12,8 @@ The existing Flutter app and Go backend remain in `../app` and `../backend`. The
 
 Node 22 LTS and npm are recommended.
 
+Expo is pinned to `57.0.31` in the manifest and lockfile. Keep SDK 57 unless the user explicitly requests a version change; use `npm ci` to reproduce the locked dependencies.
+
 ```bash
 cd mobile
 npm ci
@@ -21,7 +23,7 @@ npm run android    # open a configured Android device/emulator
 npm run ios        # open an iOS simulator on macOS
 ```
 
-This project uses Expo SDK 58. Native preview requires a matching Expo Go client or a local development build. If your installed Expo Go does not support SDK 58, use `npx expo run:android` (Android SDK required) or `npx expo run:ios` (macOS/Xcode required). No EAS account or paid service is required for the browser preview or a local native build.
+This project uses Expo SDK 57 to match Expo Go 57.0.9. Run `npm start` and scan the QR in Expo Go on the same Wi-Fi. Signup is a local mock with prefilled details and code `123456`; no real account is created. This preview needs no Android SDK download, native compilation or EAS account. Real Google sign-in requires a future native development build; see the authentication setup guide.
 
 The exported web client is a single-page app. `npm run preview` includes the fallback needed for direct links and refreshes; configure the same `/index.html` fallback on any static host.
 
@@ -29,17 +31,18 @@ No backend, environment variables, API keys, payments account, or email service 
 
 ## Explore
 
-- **Today:** next class with time/room, current/next mess meal and meal switching, attendance risks, grade targets, upcoming events, shortcuts, active orders. Campus pass is accessible from Profile.
+- **Today:** next class with time/room, current/next mess meal and meal switching for hostelers, attendance risks, grade targets, upcoming events, shortcuts and campus menu discovery. Campus pass is accessible from Profile.
 - **Campus:** searchable community posts, votes, saved posts, composer, replies, event registration, marketplace categories/saved finds, listing creation and sold state, item details, local chat preview, cab trip creation/join/leave/cancellation.
 - **Study:** weekly timetable, daily attendance upserts and 75% safeguards, grade targets, CGPA what-if, 566 searchable PYQs, paper practice and history, free/paid demo notes, local PDF/image uploads, saved resources, offline FFCS planning, faculty options, clash checks, auto-build, named plans, JSON backups and slot notices.
-- **Food & hostel:** vendor menus, availability, quantity controls, one-vendor cart, integer-paise totals, simulated checkout, order tracking/cancellation/pickup, order history, seven-day historical mess menus and caterer selection, meal votes, editable leave drafts and clipboard copy.
+- **Food:** campus menus, dietary labels, availability and prices, plus a universal planning cart with quantities and subtotals grouped by shop. The cart persists locally and helps students order in person; app ordering/payment remains unavailable. Hostelers also see seven-day historical mess menus, caterer selection and meal votes. Gatepass has been removed from Food.
+- **Residence in the mock preview:** choose Hosteler or Day scholar during signup or in Profile. Day scholars skip hostel/room fields and see no mess content on Today or Food. The selection persists locally; older saved profiles default to Hosteler. Connected Google profile support still follows the existing hostel-based API contract.
 - **Campus services:** searchable faculty names/cabins, lost & found reporting/resolution, global search, local notifications, profile editing, saved activity counts, onboarding preview, demo reset.
 
-Local edits survive app/browser restarts using AsyncStorage. Reset campus demo records from **Profile → Reset local demo**. The Study library and FFCS plans are stored separately and remain on the device. The simulated kitchen progresses at 7, 16, and 30 seconds, and catches up after the app resumes. An order stores item-name/price snapshots; checkout cannot duplicate an order after the cart is cleared.
+Local edits survive app/browser restarts using AsyncStorage. Reset campus demo records from **Profile → Reset local demo**. The Study library and FFCS plans are stored separately and remain on the device. Food ordering and simulated kitchen updates are disabled. Old order records remain stored, but order-submission controls and notifications are hidden; the cart is an editable planning list.
 
 ## Honest demo boundaries
 
-Payments, real authentication, gate/pickup QR credentials, protected material downloads, push/SSE, live messaging, publishing uploads to other students, group carts, merchant and admin tools are not integrated. Full course/marks editing and role-specific back-office screens are outside this student demo. Sample chat messages stay local; no other user receives them. Campus ID uses a non-scannable symbol. Original demo notes can be unlocked with a clearly labeled, no-charge demo purchase. Production material payments and protected streams are not connected. Leave drafts are never submitted to the university.
+Payments, real authentication, gate/pickup QR credentials, protected material downloads, push/SSE, live messaging, publishing uploads to other students, group carts, merchant and admin tools are not integrated. Full course/marks editing and role-specific back-office screens are outside this student demo. Sample chat messages stay local; no other user receives them. Campus ID uses a non-scannable symbol. Original demo notes can be unlocked with a clearly labeled, no-charge demo purchase. Production material payments and protected streams are not connected.
 
 This is a frontend milestone, not a production launch or a completed replacement backend. It makes no capacity or zero-hosting-cost guarantee. The 100 req/s normal and 5–10k req/s burst targets need measured backend load tests. See the blueprint for integration conventions and the traffic assumptions to validate.
 
@@ -68,7 +71,7 @@ PREVIEW_URL=http://localhost:8082 PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/google
 ```
 
 - Unit tests also cover FFCS slot validation, clashes, credit limits, backtracking and JSON backup validation.
-- Unit tests cover palette contrast, offline catalog completeness and placeholder integrity, translation fallback, and paise math, attendance boundary properties, India-time meal rollover, grade targets, attendance replacement, cart guards, checkout replay order states, decimal price parsing and ownership guards.
+- Unit tests cover palette contrast, offline catalog completeness and placeholder integrity, translation fallback, and paise math, attendance boundary properties, India-time meal rollover, grade targets, attendance replacement, multi-shop cart quantities/grouping and disabled checkout, legacy residence hydration, decimal price parsing and ownership guards.
 - Study browser checks cover PYQ search/bookmarks/practice history, demo note purchases, persisted image/PDF uploads, FFCS clash rejection, auto-build, save/import/export, offline planning, subject filtering, phone course/week navigation, and phone layouts.
 - Browser tests cover all five themes, all thirteen languages, saved/corrupt preferences, reduced transparency, and registrations/reload, checkout/tracking/pickup, attendance/replies, mobile navigation/trips/faculty search, onboarding validation, marketplace creation/sold state, trip creation/cancellation and lost-item reporting/resolution.
 - Native bundle generation does not substitute for device testing. iOS/Android runtime behavior still needs a physical device or emulator pass.
@@ -114,7 +117,7 @@ Open [Resources](http://localhost:8081/study?tab=Resources) or [FFCS](http://loc
 
 PYQ metadata comes from [PassVitian’s public papers catalog](https://passvitian.in/papers), snapshot 22 October 2026. Original files are linked, not mirrored; they need internet. Paper practice is self-assessed, with a timer, answer scratchpad and saved review; unfinished work stays in screen memory until Finish. There is no generated or official answer key.
 
-Uploads accept PDF/JPEG/PNG/WebP up to 25 MB. Files stay in IndexedDB on web and the app’s documents directory on native; metadata uses AsyncStorage. Clearing browser/app storage removes the local library. Native file picking, PDF viewing and sharing need verification in an SDK 58 development build.
+Uploads accept PDF/JPEG/PNG/WebP up to 25 MB. Files stay in IndexedDB on web and the app’s documents directory on native; metadata uses AsyncStorage. Clearing browser/app storage removes the local library. Native file picking and PDF sharing use SDK 57 APIs. Native PDF opening uses the system sharing sheet; device verification remains necessary.
 
 Mock FFCS uses the public Bhopal theory grid from [FFCS Timetable](https://ffcs-timetable.vercel.app/). Sample faculty and course options are illustrative. Add actual offerings, select one option per course or auto-build, and compare saved copies. The grid uses A11/A12-style slots; unverified lab slots are rejected. Plans never change registered courses or connect to VTOP. Export a JSON backup before clearing app storage; imports validate the complete plan before saving it.
 
@@ -141,3 +144,12 @@ Classes, attendance, meals and timetable entries now use open compositions and d
 Current previews: [Today](screenshots/top-backdrop-today.png) · [Midnight](screenshots/top-backdrop-midnight.png) · [Desktop](screenshots/top-backdrop-desktop.png). The `mobile-first-*` images document the superseded plain-canvas iteration.
 
 The focused glass audit verifies CSS backdrop blur in the web preview, opaque reduced-transparency behavior, and clearance for the last scrollable action beneath the floating navbar. Native iOS optical rendering still requires a device check.
+
+
+Image import: open **Study → FFCS → Scan timetable image**, choose a screenshot/photo with course names and slot codes, optionally rotate/crop, and tap **Read timetable**. Review/edit every row, fill missing credits, then confirm and use the timetable. The previous draft is backed up in Saved plans. Recognition runs locally using a bundled 10.4 MB OCR asset in an iframe/WebView; no screenshot is uploaded and no native build is needed for the SDK 57 Expo Go preview. First loading the app/asset still needs the preview connection. Explicit theory slots are supported; lab mappings and arbitrary calendar layouts need manual review. Build the asset with `npm run build:ocr`; model provenance and license notices are in `assets/SOURCES.md`.
+
+For difficult timetable images, choose **Gemini AI**, crop out personal details and press **Send to Gemini**. This explicitly uploads the crop through VITBuddy to Google; free-tier data-use terms apply. Check all returned courses before saving. **On this device** keeps OCR local.
+
+The optional Gemini key belongs only in ignored `backend/.env` as `CC_GEMINI_API_KEY`; never place it in an `EXPO_PUBLIC_` variable. `CC_GEMINI_MODEL` selects the model (default `gemini-3.1-flash-lite`). Local mock signup uses a disposable server `CC_TIMETABLE_SCAN_DEV_TOKEN` and matching mobile `EXPO_PUBLIC_TIMETABLE_SCAN_TOKEN`, plus `EXPO_PUBLIC_TIMETABLE_SCAN_URL=http://<computer-LAN-IP>/api/v1`. This capability is only for the LAN development preview; production requires the authenticated endpoint and HTTPS. Restart the backend after changing its key/configuration. Google quota/model availability depends on the project; billing is not enabled automatically.
+
+Gemini browser checks use a configured development preview (the default production-transform test fixture intentionally disables cloud demo access): `PREVIEW_URL=http://localhost:8087 PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/google-chrome npx playwright test e2e/gemini-scan.spec.ts --workers=1`. Proxy responses are mocked; these checks do not consume Gemini quota. Backend provider/validation checks: `go test -race ./internal/academics` from `backend/`.

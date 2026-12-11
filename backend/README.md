@@ -14,6 +14,7 @@ make run          # starts postgres + mailhog (docker compose), migrates, serves
 - Postgres: `localhost:5432` (vitbuddy/vitbuddy) · Mailhog UI (OTP emails): http://localhost:8025
 - Dev mode generates ephemeral JWT keys; for stable keys run `make keys` and export the two env vars.
 - All config via `CC_*` env vars (see `internal/config/config.go`). `CC_DATABASE_URL` required (Makefile sets the docker-compose default).
+- Local MinIO builds the pinned upstream [security release `RELEASE.2025-10-15T17-29-55Z`](https://github.com/minio/minio/releases/tag/RELEASE.2025-10-15T17-29-55Z) from source because the old public container image is unavailable. The first start takes longer; later starts reuse the image and existing `miniodata` volume.
 
 ## CLI
 
@@ -65,3 +66,17 @@ Order lifecycle: `pending_payment → placed → accepted → preparing → read
 ## Next milestone
 
 M5 (spec 06): materials vault + wallet/payouts. Then Flutter HTTP wiring.
+
+## Google university login
+
+`POST /api/v1/auth/google` verifies Google ID tokens, accepts only `@vitbhopal.ac.in` Workspace accounts, imports name/email/photo and extracts registration from the final email suffix. Set `CC_GOOGLE_CLIENT_IDS` to the Google **Web** OAuth client ID and configure allowed browser origins. Migration 000015 adds unique Google identity binding and the photo URL. Existing OTP/password routes remain compatible; new Expo connected login uses Google.
+
+Follow [the complete Google Cloud / Expo setup](../agent-assist/09-google-sign-in-setup.md). Real Google sign-in needs your OAuth clients; default Expo mode remains the local demo. Web uses an HttpOnly refresh cookie, native uses SecureStore, and refresh rotation is atomic.
+
+For Docker, copy `.env.example` to `.env`, fill in the public Web OAuth client ID, then run `docker compose up -d --build --wait`. The container API is `http://localhost/api/v1`; use that URL in Expo. Compose loads local values into environment variables, and the Go binary stays environment-only. Legacy OTP bypass is opt-in.
+
+### Optional Gemini timetable scanning
+
+Set `CC_GEMINI_API_KEY` privately in ignored `.env`, with `CC_GEMINI_MODEL=gemini-3.1-flash-lite`. The new project key was refused inference access to 2.5 Flash; The preview uses 3.1 Flash-Lite, verified end-to-end after standard Flash models returned intermittent high-demand errors. Recreate the Compose app after changes. The verified-user endpoint is `POST /api/v1/timetable/scan`; see spec 04 §8.13 for consent, limits, response and errors. Images and provider responses are transient, never logged or stored. Google's own data-use terms still apply, particularly on the free tier.
+
+For the LAN Expo Go mock preview only, `CC_TIMETABLE_SCAN_DEV_TOKEN` (random, at least 32 characters) enables `/api/v1/dev/timetable/scan`, requiring that token as a Bearer header. Its mobile counterpart is `EXPO_PUBLIC_TIMETABLE_SCAN_TOKEN`; this is not the Gemini key. The route is absent outside `CC_ENV=dev`, and config rejects a dev token outside dev. Production uses existing JWT auth and HTTPS. The shared per-process scanner limiter is 3/minute, burst 1, with one simultaneous inference; it is not a spending cap. No automatic retries or billing enrollment.

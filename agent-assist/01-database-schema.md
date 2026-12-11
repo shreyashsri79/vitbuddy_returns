@@ -28,6 +28,8 @@ CREATE TABLE users (
     phone           TEXT,                            -- E.164, nullable until provided
     password_hash   TEXT NOT NULL,                   -- argon2id encoded string
     full_name       TEXT NOT NULL,
+    google_sub      TEXT UNIQUE,                     -- verified Google subject; stable account identity
+    google_avatar_url TEXT,                          -- HTTPS picture claim from verified Google token
     is_student      BOOLEAN NOT NULL DEFAULT TRUE,   -- false for merchant staff accounts
     reg_no          TEXT UNIQUE,                     -- NULL iff is_student = false
     status          user_status NOT NULL DEFAULT 'pending_verification',
@@ -803,3 +805,8 @@ notifications 1—1 notification_outbox
 3. **Soft-delete only where specified** (`menu_items.deleted_at`, status enums). Everything else hard-deletes via CASCADE.
 4. **Denormalized snapshots are intentional** (`name_snapshot`, `price_snapshot`, registration snapshots) — order history must survive menu edits and profile changes. Never join live tables for historical display.
 5. **Do not add columns without updating this document first.**
+
+
+### Google identity migration (`000015_google_identity`) — 2026-10-22
+
+Adds `users.google_sub TEXT UNIQUE` and `users.google_avatar_url TEXT`. Existing rows remain valid with NULL values. Google-only accounts retain the NOT NULL password column using the non-password sentinel `!google-only` (never accepted by Argon2 verification). Names and photos come from verified Google claims. Registration numbers are extracted from the final dotted local-part segment of the verified university email, uppercased and validated with `REG_NO_PATTERN`; unmatched addresses require explicit registration entry. This user-directed rule supersedes the previous assumption that registration numbers cannot be derived from the email convention. Names are never parsed from the email.

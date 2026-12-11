@@ -8,9 +8,23 @@ function add(value) {
   value = clean(value);
   if (
     !value ||
+    /^(GET|POST|PUT|BANNED|UNAUTHENTICATED|UNKNOWN|Content-Type|Bearer \{\{0\}\}|AuthProvider is required)$/.test(
+      value,
+    ) ||
+    /^[a-z_][a-z0-9_.-]*$/.test(value) ||
     !/[A-Za-z]/.test(value) ||
     value.length < 2 ||
     value.startsWith("#") ||
+    value.endsWith("@vitbhopal.ac.in") ||
+    value.startsWith("(?:") ||
+    value.startsWith("scan-{{") ||
+    value.startsWith("{{0}}timetable-scan-") ||
+    value.startsWith("window.vitbuddyScan(") ||
+    value.startsWith("const localFetch =") ||
+    /^(2d|application\/javascript|recognizing text)$/.test(value) ||
+    /^(Credits\?|Faculty\|Teacher|Room\|Venue|Asset unavailable)$/.test(
+      value,
+    ) ||
     /^[Mm]\s*-?\d/.test(value) ||
     value.startsWith("url(#") ||
     /^(https?:|\.\.?\/|\/|[\w-]+:)/.test(value) ||
@@ -45,6 +59,7 @@ function visit(node) {
       "colors",
       "tintColor",
       "source",
+      "testID",
     ].includes(node.name.getText())
   )
     return;
@@ -95,14 +110,22 @@ function walk(dir) {
 }
 for (const file of [
   ...walk("src/features"),
-  ...walk("src/ui").filter((f) => !f.endsWith("illustrations.tsx")),
+  ...walk("src/ui").filter(
+    (f) => !f.endsWith("illustrations.tsx") && !f.endsWith("motion.tsx"),
+  ),
   ...walk("src/app"),
+  ...walk("src/auth"),
   "src/data/store.tsx",
   "src/data/studyStore.tsx",
   "src/lib/planner.ts",
+  "src/lib/timetableScan.ts",
+  "src/lib/cloudTimetableScan.ts",
+  "src/lib/scanImage.ts",
+  "src/lib/scanImage.web.ts",
+  "scripts/ocr/runtime.js",
   "src/lib/studyFiles.ts",
   "src/lib/studyFiles.web.ts",
-].filter((f) => /\.tsx?$/.test(f))) {
+].filter((f) => /\.[jt]sx?$/.test(f))) {
   visit(
     ts.createSourceFile(
       file,

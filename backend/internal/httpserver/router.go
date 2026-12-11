@@ -25,6 +25,9 @@ import (
 )
 
 type Deps struct {
+	ScanHandler       *academics.ScanHandler
+	ScanDevToken      string
+	Environment       string
 	AuthHandler       *auth.Handler
 	FoodHandler       *food.Handler
 	PaymentsHandler   *payments.Handler
@@ -57,10 +60,14 @@ func NewRouter(d Deps) http.Handler {
 
 	r.Route("/api/v1", func(r chi.Router) {
 		// Public
+		if d.ScanHandler != nil && d.Environment == "dev" && len(d.ScanDevToken) >= 32 {
+			r.Post("/dev/timetable/scan", d.ScanHandler.Dev(d.ScanDevToken))
+		}
 		r.Post("/auth/register", d.AuthHandler.Register)
 		r.Post("/auth/verify-otp", d.AuthHandler.VerifyOTP)
 		r.Post("/auth/resend-otp", d.AuthHandler.ResendOTP)
 		r.Post("/auth/login", d.AuthHandler.Login)
+		r.Post("/auth/google", d.AuthHandler.Google)
 		r.Post("/auth/refresh", d.AuthHandler.Refresh)
 		r.Post("/auth/forgot-password", d.AuthHandler.ForgotPassword)
 		r.Post("/auth/reset-password", d.AuthHandler.ResetPassword)
@@ -119,6 +126,9 @@ func NewRouter(d Deps) http.Handler {
 			r.Put("/votes", d.SocialHandler.Vote)
 
 			// Academics (spec 04 §8)
+			if d.ScanHandler != nil {
+				r.Post("/timetable/scan", d.ScanHandler.Scan)
+			}
 			r.Get("/slots", d.AcademicsHandler.Slots)
 			r.Get("/courses", d.AcademicsHandler.Courses)
 			r.Post("/courses", d.AcademicsHandler.CreateCourse)

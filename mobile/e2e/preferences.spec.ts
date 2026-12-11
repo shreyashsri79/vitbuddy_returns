@@ -126,19 +126,32 @@ test("Tamil and Urdu forms preserve authored posts and remain usable on narrow p
 }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   for (const language of ["ta", "ur"] as const) {
-    await page.goto("/");
-    await page.evaluate(
-      ({ key, language }) =>
-        localStorage.setItem(
+    await page.goto("/detail?kind=settings");
+    await page.getByRole("radio", { name: "Voltage", exact: true }).click();
+    const current = (await page.evaluate(
+      (k) => JSON.parse(localStorage.getItem(k) ?? "{}").language ?? "en",
+      key,
+    )) as Language;
+    await page
+      .getByRole("tab", {
+        name: translate("App language", current),
+        exact: true,
+      })
+      .click();
+    await page
+      .getByRole("radio", {
+        name: `${languages[language].name} · ${languages[language].native}`,
+        exact: true,
+      })
+      .click();
+    await expect
+      .poll(() =>
+        page.evaluate(
+          (k) => JSON.parse(localStorage.getItem(k) ?? "{}").language,
           key,
-          JSON.stringify({
-            theme: "voltage",
-            language,
-            reduceTransparency: true,
-          }),
         ),
-      { key, language },
-    );
+      )
+      .toBe(language);
     await page.goto("/detail?kind=compose");
     await page
       .getByRole("textbox", {

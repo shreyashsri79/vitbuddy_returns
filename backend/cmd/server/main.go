@@ -123,7 +123,15 @@ func serve() error {
 		authSvc.SetOTPBypass(true)
 		slog.Warn("OTP bypass enabled — any code accepted (dev)")
 	}
+	if len(cfg.GoogleClientIDs) > 0 {
+		verifier, err := auth.NewGoogleVerifier(ctx, cfg.GoogleClientIDs)
+		if err != nil {
+			return fmt.Errorf("google sign-in setup: %w", err)
+		}
+		authSvc.SetGoogleVerifier(verifier)
+	}
 	authHandler := auth.NewHandler(authSvc)
+	authHandler.ConfigureBrowserSessions(cfg.CORSAllowedOrigins, cfg.Env != "dev")
 
 	// Payments: real Razorpay outside dev, mock in dev (same signature paths).
 	var gateway payments.Gateway = payments.NewRazorpay(cfg.RazorpayKeyID, cfg.RazorpayKeySecret)
@@ -172,6 +180,9 @@ func serve() error {
 
 	router := httpserver.NewRouter(httpserver.Deps{
 		AuthHandler:       authHandler,
+		ScanHandler:       academics.NewScanHandler(academics.NewScanService(academics.NewGeminiExtractor(cfg.GeminiAPIKey, cfg.GeminiModel))),
+		ScanDevToken:      cfg.TimetableScanDevToken,
+		Environment:       cfg.Env,
 		FoodHandler:       foodHandler,
 		PaymentsHandler:   payHandler,
 		NotifHandler:      notifHandler,

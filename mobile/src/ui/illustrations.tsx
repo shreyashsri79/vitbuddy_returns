@@ -1,15 +1,5 @@
-import { useId } from "react";
-import Svg, {
-  Circle,
-  Defs,
-  Ellipse,
-  G,
-  Line,
-  LinearGradient,
-  Path,
-  Rect,
-  Stop,
-} from "react-native-svg";
+import Svg, { Circle, Ellipse, G, Path, Rect } from "react-native-svg";
+import { useTheme } from "./preferences";
 export type Glyph =
   | "calendar"
   | "planner"
@@ -20,7 +10,19 @@ export type Glyph =
   | "ticket"
   | "shop"
   | "ride";
-/** Original, local vector objects; decorative only. No remote assets or icon font. */
+// Original campus-print family: two inks, cut-paper edge and offset print.
+const silhouettes: Record<Glyph, string> = {
+  calendar: "M18 16h7V9h6v7h19V9h6v7h7v51H14V16z",
+  planner: "M15 12h48v53H15z",
+  books: "M22 10h40v49h-8v10H13V20h9z",
+  food: "M6 25h7v13h-2v24H6V38H4V25z M69 23h5v39h-5z M16 42a24 24 0 1 0 48 0 24 24 0 1 0-48 0",
+  coffee: "M15 24h40v5h7c17 0 14 24-5 24-2 10-8 14-20 14H17V56h4z",
+  people:
+    "M9 69V52q0-13 11-17a13 13 0 1 1 23-11 12 12 0 1 1 21 9q10 5 10 18v18z",
+  ticket: "M10 20h59v13q-12 7 0 14v14H10V47q12-7 0-14z",
+  shop: "M20 28h8V18q0-16 24-7l4 17h7l5 41H13z",
+  ride: "M8 38l9-5 9-17h29l10 17 8 5v24h-6v7H55v-7H25v7H13v-7H8z",
+};
 export function ServiceGlyph({
   kind,
   size = 52,
@@ -28,232 +30,218 @@ export function ServiceGlyph({
   kind: Glyph;
   size?: number;
 }) {
-  const id = useId().replace(/:/g, "");
-  const hue =
-    kind === "food" || kind === "coffee"
-      ? ["#ffbd77", "#ee7d42"]
-      : kind === "ride" || kind === "people"
-        ? ["#bce5cd", "#5eab83"]
-        : ["#a8b8ff", "#526ce0"];
+  const { colors: c, dark } = useTheme();
+  const ink = "#292622",
+    paper = "#fff4dc";
+  const accent = dark ? c.orangeBright : c.orange;
+  const second = dark ? "#e7bd78" : c.peach;
+  const edge = dark ? "#e5d8be" : "#fffaf0";
+  const angle =
+    kind === "ticket"
+      ? -10
+      : kind === "books"
+        ? -7
+        : kind === "planner"
+          ? 6
+          : 0;
   return (
-    <Svg width={size} height={size} viewBox="0 0 80 80" aria-hidden={true}>
-      <Defs>
-        <LinearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor={hue[0]} />
-          <Stop offset="1" stopColor={hue[1]} />
-        </LinearGradient>
-      </Defs>
-      <Ellipse cx="40" cy="70" rx="25" ry="5" fill="#172541" opacity=".08" />
-      {kind === "planner" ? (
-        <G transform="rotate(7 40 40)">
-          <Rect x="15" y="14" width="51" height="54" rx="9" fill="#34615a" />
-          <Rect
-            x="12"
-            y="11"
-            width="51"
-            height="54"
-            rx="9"
-            fill="#eaf6ed"
-            stroke="#c2e0cc"
-          />
+    <Svg width={size} height={size} viewBox="0 0 88 88" aria-hidden={true}>
+      <G transform="translate(4 4)">
+        <Path d="M3 10h8M7 6v8M67 74h8" stroke={c.orange} strokeWidth="1.6" />
+        {[0, 1, 2].map((i) => (
+          <Circle key={i} cx={69 + i * 3} cy="14" r=".8" fill={c.ink} />
+        ))}
+        <G transform={`rotate(${angle} 40 40)`}>
           <Path
-            d="M22 23h30"
-            stroke="#5b8f76"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-          <Rect x="21" y="32" width="12" height="23" rx="3" fill="#9dc5ff" />
-          <Rect x="37" y="32" width="17" height="10" rx="3" fill="#edb87b" />
-          <Rect x="37" y="46" width="17" height="9" rx="3" fill="#9ac9af" />
-          <Path
-            d="m48 62 5 5 12-14"
-            fill="none"
-            stroke="#417e65"
-            strokeWidth="5"
-            strokeLinecap="round"
+            d={silhouettes[kind]}
+            transform="translate(3 4)"
+            fill={accent}
+            stroke={accent}
+            strokeWidth="7"
             strokeLinejoin="round"
           />
-        </G>
-      ) : kind === "calendar" ? (
-        <G transform="rotate(-8 40 40)">
-          <Rect x="15" y="15" width="51" height="51" rx="11" fill="#344a9e" />
-          <Rect
-            x="12"
-            y="12"
-            width="51"
-            height="51"
-            rx="11"
-            fill="#f2f4ff"
-            stroke="#dae0f5"
-          />
           <Path
-            d="M23 12h29a11 11 0 0 1 11 11v7H12v-7a11 11 0 0 1 11-11"
-            fill={`url(#${id})`}
+            d={silhouettes[kind]}
+            fill={paper}
+            stroke={edge}
+            strokeWidth="7"
+            strokeLinejoin="round"
           />
-          <Path
-            d="M25 9v11M50 9v11"
-            stroke="#334479"
-            strokeWidth="5"
-            strokeLinecap="round"
-          />
-          {[25, 38, 51].map((x) =>
-            [39, 51].map((y) => (
-              <Circle
-                key={`${x}-${y}`}
-                cx={x}
-                cy={y}
-                r="3"
-                fill={x === 38 && y === 39 ? "#ec986a" : "#b8c3e4"}
-              />
-            )),
-          )}
-        </G>
-      ) : kind === "books" ? (
-        <G transform="rotate(-10 40 40)">
-          <Rect x="22" y="12" width="39" height="51" rx="5" fill="#c8d5f5" />
-          <Rect x="14" y="19" width="40" height="48" rx="5" fill="#354d9e" />
-          <Path d="M19 23h34v37H19a5 5 0 0 0 0 10h34v-7H19" fill="#f6f3e9" />
-          <Path
-            d="M19 19h35v41H19a5 5 0 0 0-5 5V24a5 5 0 0 1 5-5"
-            fill={`url(#${id})`}
-          />
-          <Path d="M23 19v41" stroke="#ffffff" opacity=".35" strokeWidth="2" />
-          <Path
-            d="M31 31h14m-14 6h10"
-            stroke="#ffffff"
+          <G
+            stroke={ink}
             strokeWidth="2"
             strokeLinecap="round"
-          />
-          <Path d="M43 59v13l-4-3-4 3V59" fill="#f3b376" />
+            strokeLinejoin="round"
+          >
+            {kind === "calendar" ? (
+              <>
+                <Rect
+                  x="14"
+                  y="16"
+                  width="49"
+                  height="51"
+                  rx="2"
+                  fill={paper}
+                />
+                <Path d="M14 16h49v15H14z" fill={accent} />
+                <Path d="M27 10v12m26-12v12" stroke={paper} strokeWidth="4" />
+                <Path
+                  d="M22 39h33M22 48h33M32 36v23m12-23v23"
+                  strokeWidth="1"
+                  opacity=".3"
+                />
+                <Circle cx="43" cy="49" r="10" fill={second} />
+                <Path d="m37 49 4 4 8-10" fill="none" />
+                <Path d="M21 61h10" strokeWidth="3" />
+              </>
+            ) : kind === "planner" ? (
+              <>
+                <Rect
+                  x="15"
+                  y="12"
+                  width="48"
+                  height="53"
+                  rx="2"
+                  fill={paper}
+                />
+                <Path d="M15 23h48M25 23v42" fill="none" />
+                <Path d="M32 18h23" />
+                <Rect x="30" y="29" width="10" height="26" fill={accent} />
+                <Rect x="45" y="29" width="12" height="10" fill={second} />
+                <Rect x="45" y="44" width="12" height="11" fill={second} />
+                <Path d="M19 32h2m-2 10h2m-2 10h2" />
+                <Path
+                  d="m47 63 6 5 13-14"
+                  fill="none"
+                  stroke={paper}
+                  strokeWidth="7"
+                />
+                <Path d="m47 63 6 5 13-14" fill="none" strokeWidth="3" />
+              </>
+            ) : kind === "books" ? (
+              <>
+                <Rect
+                  x="22"
+                  y="10"
+                  width="40"
+                  height="49"
+                  rx="2"
+                  fill={second}
+                />
+                <Path d="M13 20h41v49H20q-7 0-7-7z" fill={paper} />
+                <Path d="M13 20h41v40H20q-7 0-7 6z" fill={accent} />
+                <Path d="M21 20v39" stroke={paper} strokeWidth="1" />
+                <Path d="M28 30h18m-18 5h13" stroke={paper} />
+                <Path d="m30 47 5-5 5 5-5 5z" fill={paper} stroke={paper} />
+                <Path d="M21 64h31" strokeWidth="1" />
+                <Path d="M45 60v13l-5-3-4 3V60" fill={second} />
+              </>
+            ) : kind === "food" ? (
+              <>
+                <Circle cx="40" cy="42" r="24" fill={paper} />
+                <Circle cx="40" cy="42" r="18" fill={second} strokeWidth="1" />
+                <Path
+                  d="M25 45q-5-20 15-19 20 1 17 20-15 12-32-1"
+                  fill={accent}
+                  strokeWidth="1.5"
+                />
+                <Path
+                  d="M29 38q5-7 8 0t9 0 7 0m-25 7q5-7 8 0t9 0 7 0"
+                  fill="none"
+                  stroke={paper}
+                  strokeWidth="2.5"
+                />
+                <Path d="M43 27q0-13 12-9-1 10-12 9" fill={paper} />
+                <Path
+                  d="M5 23v15h7V23M8 23v39m63-39v39M68 24v18h3"
+                  fill="none"
+                />
+                <Path d="M24 60l4 2m25-2 3-2" />
+              </>
+            ) : kind === "coffee" ? (
+              <>
+                <Path
+                  d="M52 29h10c17 0 12 24-7 24v-7c12 0 15-11 5-11h-8"
+                  fill={second}
+                />
+                <Path d="M15 24h40l-3 31q-2 12-16 12T21 55z" fill={accent} />
+                <Ellipse cx="35" cy="25" rx="20" ry="6" fill={paper} />
+                <Ellipse
+                  cx="35"
+                  cy="26"
+                  rx="15"
+                  ry="3"
+                  fill={ink}
+                  stroke="none"
+                />
+                <Path d="M20 37h33l-1 17H22z" fill={paper} />
+                <Path d="m30 44 5 5 6-9" fill="none" />
+                <Path
+                  d="M28 16q-6-5 1-10m11 10q-6-5 1-10"
+                  fill="none"
+                  stroke={c.ink}
+                />
+              </>
+            ) : kind === "people" ? (
+              <>
+                <Circle cx="55" cy="24" r="11" fill={second} />
+                <Path d="M41 22q0-14 14-12 12 1 11 14l-8-5-7 4z" fill={ink} />
+                <Path d="M41 69V48q0-15 14-15t18 15v21" fill={paper} />
+                <Path d="M53 36v29m9-26v26" stroke={accent} strokeWidth="4" />
+                <Circle cx="28" cy="25" r="13" fill={second} />
+                <Path
+                  d="M15 25q-5-18 13-17 18 1 13 18-10-4-13-12-4 9-13 11"
+                  fill={ink}
+                />
+                <Path d="M9 69V52q0-16 19-16t20 16v17" fill={accent} />
+                <Path
+                  d="m22 38 6 9 6-9m-10 19h9"
+                  fill="none"
+                  stroke={paper}
+                  strokeWidth="3"
+                />
+              </>
+            ) : kind === "ticket" ? (
+              <>
+                <Path d={silhouettes.ticket} fill={accent} />
+                <Path d="M51 21v39" stroke={paper} strokeDasharray="3 4" />
+                <Circle cx="30" cy="40" r="12" fill={paper} />
+                <Path d="m26 33 11 7-11 7z" fill={ink} stroke="none" />
+                <Path d="M57 28h6m-6 24h6" stroke={paper} />
+                <Path
+                  d="M57 35v10m3-10v10m3-10v10"
+                  stroke={paper}
+                  strokeWidth="1"
+                />
+              </>
+            ) : kind === "shop" ? (
+              <>
+                <Path d="M20 28h43l5 41H13z" fill={accent} />
+                <Path
+                  d="M28 31V18q0-16 24-7l4 20"
+                  fill="none"
+                  strokeWidth="4"
+                />
+                <Path d="M28 28v41M60 28l-2 41h10" fill={second} />
+                <Path d="m34 40 17-4 5 15-17 4z" fill={paper} />
+                <Path d="m39 45 4 3 6-6" fill="none" />
+                <Circle cx="51" cy="40" r="1" fill={ink} stroke="none" />
+              </>
+            ) : (
+              <>
+                <Path d="M13 59v10h12V59m30 0v10h12V59" fill={ink} />
+                <Path d="m8 38 9-5 9-17h29l10 17 8 5v24H8z" fill={accent} />
+                <Path d="m28 22-7 13h39l-7-13z" fill={paper} />
+                <Path d="M39 22v13" />
+                <Rect x="13" y="44" width="12" height="8" rx="2" fill={paper} />
+                <Rect x="56" y="44" width="12" height="8" rx="2" fill={paper} />
+                <Path d="M32 48h17m-17 5h17" />
+                <Path d="M12 58h57" stroke={paper} strokeWidth="1" />
+              </>
+            )}
+          </G>
         </G>
-      ) : kind === "food" ? (
-        <>
-          <Ellipse cx="41" cy="44" rx="28" ry="23" fill="#d3dce8" />
-          <Ellipse
-            cx="40"
-            cy="40"
-            rx="28"
-            ry="23"
-            fill="#f6f8fc"
-            stroke="#e0e6ef"
-          />
-          <Ellipse cx="40" cy="40" rx="21" ry="17" fill="#e8edf3" />
-          <Path
-            d="M22 44c0-20 35-22 36-1-7 12-28 14-36 1"
-            fill={`url(#${id})`}
-          />
-          <Path
-            d="M29 40c12-12 6 12 18 0m-18 6c7-7 12 6 20-5m-17-7c8-5 9 7 18 0"
-            fill="none"
-            stroke="#ffe4af"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-          <Path d="M44 25q13-9 13 1-8 8-13-1" fill="#65a17b" />
-          <Path
-            d="M8 21v17m5-17v17M8 30h5m-3 8v22M71 22v38"
-            stroke="#8f9caf"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-        </>
-      ) : kind === "coffee" ? (
-        <>
-          <Ellipse cx="40" cy="62" rx="27" ry="7" fill="#e2dace" />
-          <Path
-            d="M54 29h8c15 0 10 23-7 21"
-            fill="none"
-            stroke="#ce7846"
-            strokeWidth="7"
-          />
-          <Path
-            d="M18 27h39v23a16 16 0 0 1-16 16h-7a16 16 0 0 1-16-16z"
-            fill={`url(#${id})`}
-          />
-          <Ellipse cx="37" cy="28" rx="20" ry="7" fill="#f9d8ac" />
-          <Ellipse cx="37" cy="28" rx="15" ry="4" fill="#76523c" />
-          <Path
-            d="M29 17c-6-8 6-8 0-15m13 15c-6-8 6-8 0-15"
-            stroke="#c6cbd5"
-            fill="none"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-        </>
-      ) : kind === "people" ? (
-        <>
-          <Circle cx="53" cy="25" r="12" fill="#e5b48c" />
-          <Path d="M38 64V50c0-17 31-17 31 0v14" fill="#6482ca" />
-          <Circle cx="30" cy="29" r="14" fill="#f3c7a3" />
-          <Path
-            d="M17 27c-1-20 28-21 28-2-11 2-14-7-17-7-1 6-6 9-11 9"
-            fill="#514d64"
-          />
-          <Path d="M9 68V56c0-23 41-23 41 0v12" fill={`url(#${id})`} />
-          <Path
-            d="M26 48l4 8 4-8"
-            stroke="#f5f9f7"
-            strokeWidth="3"
-            fill="none"
-          />
-        </>
-      ) : kind === "ticket" ? (
-        <G transform="rotate(-18 40 40)">
-          <Path
-            d="M14 19h52v15c-10 0-10 12 0 12v15H14V46c10 0 10-12 0-12z"
-            fill="#bd713f"
-          />
-          <Path
-            d="M10 15h52v15c-10 0-10 12 0 12v15H10V42c10 0 10-12 0-12z"
-            fill="#f2c888"
-          />
-          <Line
-            x1="46"
-            y1="19"
-            x2="46"
-            y2="53"
-            stroke="#bc8a51"
-            strokeDasharray="3 3"
-          />
-          <Path
-            d="m29 25 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z"
-            fill="#fef6de"
-          />
-        </G>
-      ) : kind === "shop" ? (
-        <G transform="rotate(6 40 40)">
-          <Path d="M19 27h42l6 39H13z" fill={`url(#${id})`} />
-          <Path
-            d="M28 30V19c0-15 24-15 24 0v11"
-            stroke="#4257aa"
-            fill="none"
-            strokeWidth="5"
-            strokeLinecap="round"
-          />
-          <Path d="M19 27h8l-5 39h-9z" fill="#ffffff" opacity=".25" />
-          <Path
-            d="m34 45 5 5 10-12"
-            stroke="#fff"
-            fill="none"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-        </G>
-      ) : (
-        <>
-          <Path d="m16 33 7-16h34l8 16 7 6v22H8V39z" fill={`url(#${id})`} />
-          <Path d="m26 22-5 12h39l-5-12z" fill="#d8f1ed" />
-          <Rect x="13" y="44" width="11" height="7" rx="3" fill="#fff5d6" />
-          <Rect x="56" y="44" width="11" height="7" rx="3" fill="#fff5d6" />
-          <Rect x="29" y="48" width="22" height="4" rx="2" fill="#43836b" />
-          <Path
-            d="M16 60v7m48-7v7"
-            stroke="#415464"
-            strokeWidth="9"
-            strokeLinecap="round"
-          />
-        </>
-      )}
+      </G>
     </Svg>
   );
 }

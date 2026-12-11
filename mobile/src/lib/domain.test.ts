@@ -1,7 +1,8 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { initialState, reducer } from "../data/demoReducer";
-import { menu } from "../data/fixtures";
+import { groupFoodCart } from "./foodCart";
+import { menu, vendors } from "../data/fixtures";
 import { attendance, cartTotal, gradeTarget, mealNow, money } from "./domain";
 
 test("money uses integer paise and preserves sub-rupee values", () => {
@@ -80,35 +81,72 @@ test("daily attendance is an upsert and changing a mark reverses the previous ch
   assert.equal(absent.courses[0].attended, 22);
   assert.equal(initialState.courses[0].total, 26);
 });
-test("cart rejects unavailable/cross-vendor lines and duplicate checkout cannot create another order", () => {
-  const cart = reducer(initialState, { type: "cart", item: menu[0], delta: 2 });
-  assert.equal(reducer(cart, { type: "cart", item: menu[5], delta: 1 }), cart);
-  assert.equal(reducer(cart, { type: "cart", item: menu[4], delta: 1 }), cart);
-  const action = {
-    type: "checkout" as const,
+test("planning cart never submits checkout, including from a restored cart", () => {
+  const restored = { ...initialState, cart: [{ ...menu[0], quantity: 2 }] };
+  const result = reducer(restored, {
+    type: "checkout",
     id: "test-order",
     now: "2026-10-21T10:00:00Z",
-  };
-  const placed = reducer(cart, action);
-  assert.equal(placed.orders.length, 1);
-  assert.equal(placed.orders[0].total_paise, 8000);
-  assert.equal(placed.cart.length, 0);
-  assert.equal(placed.orders[0].items[0].name_snapshot, "Classic Maggi");
-  assert.equal(reducer(placed, action), placed);
-  const preparing = reducer(placed, {
-    type: "tick",
-    now: Date.parse(action.now) + 17000,
   });
-  assert.equal(preparing.orders[0].status, "preparing");
-  assert.equal(
-    reducer(preparing, { type: "cancelOrder", id: action.id }).orders[0].status,
-    "preparing",
+  assert.equal(result, restored);
+  assert.equal(result.orders.length, 0);
+});
+
+test("universal cart combines shops, groups totals, caps quantities and removes empty lines", () => {
+  let state = reducer(initialState, { type: "cart", item: menu[0], delta: 2 });
+  state = reducer(state, { type: "cart", item: menu[5], delta: 1 });
+  state = reducer(state, { type: "cart", item: menu[1], delta: 1 });
+  assert.equal(state.cart.length, 3);
+  const groups = groupFoodCart(state.cart, vendors);
+  assert.deepEqual(
+    groups.map((g) => [g.vendor_id, g.items.length, g.subtotal_paise]),
+    [
+      ["v2", 1, 6000],
+      ["v1", 2, 14000],
+    ],
   );
-  const cancelled = reducer(placed, { type: "cancelOrder", id: action.id });
+  assert.equal(cartTotal(state.cart), 20000);
+  assert.deepEqual(
+    reducer(initialState, { type: "hydrate", state }).cart,
+    state.cart,
+  );
   assert.equal(
-    reducer(cancelled, { type: "tick", now: Date.parse(action.now) + 40000 })
-      .orders[0].status,
-    "cancelled",
+    reducer(state, { type: "cart", item: menu[4], delta: 1 }),
+    state,
+  );
+  assert.equal(
+    reducer(state, { type: "cart", item: menu[0], delta: NaN }),
+    state,
+  );
+  state = reducer(state, { type: "cart", item: menu[0], delta: 30 });
+  assert.equal(state.cart[0].quantity, 20);
+  state = reducer(state, { type: "cart", item: menu[5], delta: -1 });
+  assert.equal(groupFoodCart(state.cart, vendors).length, 1);
+  assert.equal(reducer(state, { type: "clearCart" }).cart.length, 0);
+});
+
+test("old profiles default to hosteler and day scholar selection survives hydration", () => {
+  const { residence_type, ...legacy } = initialState.profile;
+  void residence_type;
+  const oldState = { ...initialState, profile: legacy } as typeof initialState;
+  assert.equal(
+    reducer(initialState, { type: "hydrate", state: oldState }).profile
+      .residence_type,
+    "hosteler",
+  );
+  const dayScholar = reducer(initialState, {
+    type: "profile",
+    profile: {
+      ...initialState.profile,
+      residence_type: "day_scholar",
+      hostel_block: "",
+      room_no: "",
+    },
+  });
+  assert.equal(
+    reducer(initialState, { type: "hydrate", state: dayScholar }).profile
+      .residence_type,
+    "day_scholar",
   );
 });
 

@@ -37,9 +37,7 @@ export async function exportText(text: string) {
   await Sharing.shareAsync(file.uri, { mimeType: "application/json" });
 }
 export async function previewFile(url: string) {
-  const file = new File(url);
-  if (await file.canPreview()) await file.preview();
-  else if (await Sharing.isAvailableAsync())
-    await Sharing.shareAsync(file.uri, { mimeType: "application/pdf" });
+  if (await Sharing.isAvailableAsync())
+    await Sharing.shareAsync(url, { mimeType: "application/pdf" });
   else throw new Error("No document viewer is available.");
 }

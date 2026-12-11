@@ -31,6 +31,7 @@ type Service struct {
 	domains   []string
 	regNoRe   *regexp.Regexp
 	otpBypass bool
+	google    GoogleVerifier
 }
 
 // SetOTPBypass makes VerifyOTP/ResetPassword accept any code (dev only,
@@ -235,50 +236,6 @@ func (s *Service) Login(ctx context.Context, req loginReq) (*SessionDTO, error) 
 	return s.buildSession(ctx, user, platform, req.Device.DeviceName)
 }
 
-func (s *Service) buildSession(ctx context.Context, user *User, platform, deviceName string) (*SessionDTO, error) {
-	roles, err := s.repo.RolesFor(ctx, user.ID)
-	if err != nil {
-		return nil, err
-	}
-	deviceID, err := s.repo.TouchDevice(ctx, user.ID, platform, deviceName)
-	if err != nil {
-		return nil, err
-	}
-
-	access, err := s.tokens.IssueAccess(user.ID, roles, user.IsStudent)
-	if err != nil {
-		return nil, err
-	}
-	refreshRaw, err := randomBytes(32)
-	if err != nil {
-		return nil, err
-	}
-	refresh := base64.RawURLEncoding.EncodeToString(refreshRaw)
-	if _, err := s.repo.CreateRefresh(ctx, user.ID, sha256hex(refresh), deviceID, refreshTTL); err != nil {
-		return nil, err
-	}
-
-	dto := &SessionDTO{
-		User: UserDTO{
-			ID: user.ID, Email: user.Email, FullName: user.FullName,
-			RegNo: deref(user.RegNo), Roles: roles, Status: user.Status,
-		},
-		Tokens: TokensDTO{AccessToken: access, RefreshToken: refresh, ExpiresIn: int(accessTTL.Seconds())},
-	}
-	if p, err := s.repo.ProfileFor(ctx, user.ID); err == nil {
-		dto.Profile = p
-	}
-	// Gate secret re-delivered on login/verify — must survive reinstall (spec 02 §2.4, §5.4).
-	if secret, version, err := s.repo.ActiveGateSecret(ctx, user.ID); err == nil {
-		dto.GateCredential = &GateCredentialDTO{
-			SecretB64: base64.StdEncoding.EncodeToString(secret),
-			Version:   version,
-			RegNo:     deref(user.RegNo),
-		}
-	}
-	return dto, nil
-}
-
 func deref(s *string) string {
 	if s == nil {
 		return ""
@@ -287,49 +244,6 @@ func deref(s *string) string {
 }
 
 // ---- Refresh rotation with reuse detection (spec 02 §3.2) ----
-
-func (s *Service) Refresh(ctx context.Context, rawToken string) (*TokensDTO, error) {
-	row, err := s.repo.RefreshByHash(ctx, sha256hex(rawToken))
-	if err != nil {
-		return nil, apperr.New(apperr.Unauthenticated, "Invalid refresh token")
-	}
-	if row.RevokedAt != nil {
-		// Reuse of a rotated token — assume theft, kill the whole family.
-		slog.Warn("refresh token reuse detected; revoking all sessions", "user_id", row.UserID)
-		_ = s.repo.RevokeAllRefresh(ctx, row.UserID)
-		return nil, apperr.New(apperr.Unauthenticated, "Invalid refresh token")
-	}
-	if time.Now().After(row.ExpiresAt) {
-		return nil, apperr.New(apperr.Unauthenticated, "Invalid refresh token")
-	}
-
-	user, err := s.repo.UserByID(ctx, row.UserID)
-	if err != nil || user.Status != "active" {
-		return nil, apperr.New(apperr.Unauthenticated, "Invalid refresh token")
-	}
-	roles, err := s.repo.RolesFor(ctx, user.ID)
-	if err != nil {
-		return nil, err
-	}
-
-	access, err := s.tokens.IssueAccess(user.ID, roles, user.IsStudent)
-	if err != nil {
-		return nil, err
-	}
-	newRaw, err := randomBytes(32)
-	if err != nil {
-		return nil, err
-	}
-	newRefresh := base64.RawURLEncoding.EncodeToString(newRaw)
-	newID, err := s.repo.CreateRefresh(ctx, user.ID, sha256hex(newRefresh), "00000000-0000-0000-0000-000000000000", refreshTTL)
-	if err != nil {
-		return nil, err
-	}
-	if err := s.repo.RotateRefresh(ctx, row.ID, newID); err != nil {
-		return nil, err
-	}
-	return &TokensDTO{AccessToken: access, RefreshToken: newRefresh, ExpiresIn: int(accessTTL.Seconds())}, nil
-}
 
 func (s *Service) Logout(ctx context.Context, rawToken string) error {
 	return s.repo.RevokeRefreshByHash(ctx, sha256hex(rawToken))
@@ -466,7 +380,7 @@ func (s *Service) Me(ctx context.Context, userID string) (*MeDTO, error) {
 		return nil, err
 	}
 	dto := &MeDTO{User: UserDTO{
-		ID: user.ID, Email: user.Email, FullName: user.FullName,
+		ID: user.ID, Email: user.Email, FullName: user.FullName, AvatarURL: user.GoogleAvatarURL,
 		RegNo: deref(user.RegNo), Roles: roles, Status: user.Status,
 	}}
 	if p, err := s.repo.ProfileFor(ctx, userID); err == nil {
@@ -476,6 +390,13 @@ func (s *Service) Me(ctx context.Context, userID string) (*MeDTO, error) {
 }
 
 func (s *Service) SaveProfile(ctx context.Context, userID string, p Profile) error {
+	p.HostelBlock = strings.TrimSpace(p.HostelBlock)
+	p.RoomNo = strings.TrimSpace(p.RoomNo)
+	p.Branch = strings.TrimSpace(p.Branch)
+	p.School = strings.TrimSpace(p.School)
+	if p.HostelBlock == "" || p.RoomNo == "" || p.Branch == "" || p.School == "" {
+		return apperr.New(apperr.Validation, "Complete your campus profile fields")
+	}
 	return s.repo.UpsertProfile(ctx, userID, p)
 }
 

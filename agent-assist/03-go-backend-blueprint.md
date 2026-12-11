@@ -119,6 +119,12 @@ type Config struct {
 
 Env prefix `CC_` (e.g. `CC_DATABASE_URL`). No config files, no flags except CLI subcommands (`serve`, `migrate`, `create-admin`).
 
+Optional timetable scanner (doc 04 §8.13): `CC_GEMINI_API_KEY` remains backend-only; `CC_GEMINI_MODEL` defaults to `gemini-3.1-flash-lite`; `CC_TIMETABLE_SCAN_DEV_TOKEN` enables only the dev mock-preview route and is rejected outside `dev`. Academics scan handler → scan service → Gemini HTTP adapter. This transient inference has no repository or database mutations. The adapter uses the fixed Google Generative Language HTTPS host, an API-key header (never query string), structured JSON output and a 60-second cancellable deadline. Image/request/provider-response size limits, output validation, one active inference and a shared 3/minute burst-1 limiter bound work. No automatic retries, request-body logging or image persistence. Docker Compose passes these optional variables from ignored `backend/.env`; no client bundle may contain the Gemini key.
+
+For local Docker Compose, ignored `backend/.env` may supply `CC_GOOGLE_CLIENT_IDS`, `CC_CORS_ALLOWED_ORIGINS` and the opt-in legacy `CC_OTP_BYPASS`. Compose passes these as environment variables to the server; the Go binary does not read dotenv files. Copy `.env.example` for the supported local values. The container API remains on host port 80.
+
+Local Docker Compose builds MinIO from the upstream Go module pinned to security release `RELEASE.2025-10-15T17-29-55Z` in `backend/docker/minio.Dockerfile`; the previous public `minio/minio:latest` image is no longer available. Storage endpoints, credentials, buckets and persistent volume remain the same. Container readiness uses `/minio/health/ready`.
+
 ---
 
 ## 3. Database Access Rules
@@ -355,3 +361,9 @@ make migrate-up / migrate-down
 make test           # go test ./... (spins up postgres via docker compose)
 make lint           # golangci-lint run
 ```
+
+## Google identity extension — 2026-10-22
+
+`auth/google.go` verifies Google ID tokens with the official Go `idtoken` validator and enforces exact university email/Workspace-domain claims. `CC_GOOGLE_CLIENT_IDS` is an explicit audience allowlist; unset disables Google sign-in. Preserve the existing Go 1.25 module baseline and existing dependency versions. Schema/API additions are in docs 01/04; setup is in doc 09.
+
+Account binding/provisioning is transactional, with advisory locks for a not-yet-existing Google subject/email, existing user `FOR UPDATE`, and unique email/registration/subject constraints. Pending registrations discard unverified credentials; bans and established Google bindings remain authoritative. `auth/session.go` creates sessions transactionally and rotates refresh tokens under user/refresh row locks, with committed replay revocation. Browser cookie operations enforce allowed Origin + JSON body; CORS allows credentials only on allowed origins. Outside dev, Google login requires explicit HTTPS CORS origins (no wildcard). Native clients retain bearer/JSON refresh contracts. Profiles lock the owning user before an upsert.

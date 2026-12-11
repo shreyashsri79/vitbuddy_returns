@@ -1,10 +1,12 @@
+import { MotionView, MotionPressable as Pressable } from "./motion";
 import { ArrowRight, Inbox, LucideIcon, Search, X } from "lucide-react-native";
-import React, { useContext } from "react";
+import React, { useContext, useState } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AmbientContext, Atmosphere } from "./atmosphere";
 import {
   ActivityIndicator,
-  Pressable,
+  Image,
+  Platform,
   ScrollView,
   StyleProp,
   StyleSheet,
@@ -309,7 +311,8 @@ export function Page({
         }}
         keyboardShouldPersistTaps="handled"
       >
-        <View
+        <MotionView
+          enabled={!insideAmbient && Platform.OS === "web"}
           style={{
             maxWidth: 1240,
             width: "100%",
@@ -347,7 +350,7 @@ export function Page({
             </Row>
           )}
           {children}
-        </View>
+        </MotionView>
       </ScrollView>
     </View>
   );
@@ -527,33 +530,46 @@ export function Empty({
 }
 export function Avatar({
   name,
+  uri,
   size = 36,
   color,
 }: {
   name: string;
+  uri?: string | null;
   size?: number;
   color?: string;
 }) {
   const { colors: c } = useTheme();
   color ??= c.sage;
+  const [failedURI, setFailedURI] = useState<string | null>(null);
   return (
     <View
       style={{
         width: size,
         height: size,
         borderRadius: size / 2,
+        overflow: "hidden",
         backgroundColor: color,
         justifyContent: "center",
         alignItems: "center",
       }}
     >
-      <Txt size={size * 0.32} weight="bold">
-        {name
-          .split(" ")
-          .map((n) => n[0])
-          .slice(0, 2)
-          .join("")}
-      </Txt>
+      {uri && uri !== failedURI ? (
+        <Image
+          source={{ uri }}
+          style={{ width: size, height: size }}
+          accessible={false}
+          onError={() => setFailedURI(uri)}
+        />
+      ) : (
+        <Txt size={size * 0.32} weight="bold">
+          {name
+            .split(" ")
+            .map((n) => n[0])
+            .slice(0, 2)
+            .join("")}
+        </Txt>
+      )}
     </View>
   );
 }

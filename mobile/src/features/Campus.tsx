@@ -1,3 +1,4 @@
+import { MotionPressable as Pressable } from "../ui/motion";
 import { useCampusNow } from "../lib/useCampusNow";
 import { router, useLocalSearchParams } from "expo-router";
 import {
@@ -12,7 +13,7 @@ import {
   Plus,
 } from "lucide-react-native";
 import { useState } from "react";
-import { Image, Pressable, useWindowDimensions, View } from "react-native";
+import { Image, useWindowDimensions, View } from "react-native";
 import { events } from "../data/fixtures";
 import { useStore } from "../data/store";
 import { money } from "../lib/domain";
@@ -311,7 +312,7 @@ export default function Campus() {
                     accessibilityLabel={event.title.replace("\n", " ")}
                     onPress={() => openDetail("event", event.id)}
                   >
-                    <View style={{ borderRadius: 24, overflow: "hidden" }}>
+                    <View style={{ overflow: "hidden" }}>
                       <EventCover
                         title={event.title}
                         category={event.category}

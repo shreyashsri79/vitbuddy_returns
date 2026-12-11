@@ -1,3 +1,5 @@
+import { AuthProvider, useAuth } from "../auth/provider";
+import { MotionProvider, MotionView, useReducedMotion } from "../ui/motion";
 import { useFonts } from "expo-font";
 import { DMSans_400Regular } from "@expo-google-fonts/dm-sans/400Regular";
 import { DMSans_500Medium } from "@expo-google-fonts/dm-sans/500Medium";
@@ -50,11 +52,13 @@ export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
 }
 function Routes() {
   const { colors: c } = useTheme();
+  const reducedMotion = useReducedMotion();
+  const auth = useAuth();
   const { ready, message } = useStore();
   const settings = usePreferences();
   const { t, rtl, language } = useLanguage();
   const theme = useTheme();
-  if (!ready || !settings.ready) return <Loading />;
+  if (!ready || !settings.ready || !auth.ready) return <Loading />;
   return (
     <KeyboardAvoidingView
       style={{
@@ -74,25 +78,39 @@ function Routes() {
             fontFamily: language === "en" ? fonts.heading : undefined,
           },
           contentStyle: { backgroundColor: c.paper },
-          animation: "none",
+          animation:
+            reducedMotion || Platform.OS === "web" ? "none" : "simple_push",
+          animationDuration: 240,
         }}
       >
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Protected guard={!auth.enabled || !!auth.account?.profile}>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen
+            name="detail"
+            options={{ title: t("Around campus"), headerBackTitle: t("Back") }}
+          />
+        </Stack.Protected>
         <Stack.Screen
-          name="detail"
-          options={{ title: t("Around campus"), headerBackTitle: t("Back") }}
-        />
-        <Stack.Screen
-          name="onboarding"
+          name="login"
           options={{
-            title: t("Welcome to VITBuddy"),
+            title: t("Your campus account"),
             headerBackTitle: t("Back"),
           }}
         />
+        <Stack.Protected guard={!auth.enabled}>
+          <Stack.Screen
+            name="onboarding"
+            options={{
+              title: t("Welcome to VITBuddy"),
+              headerBackTitle: t("Back"),
+            }}
+          />
+        </Stack.Protected>
       </Stack>
       {message && (
-        <View
-          accessibilityLiveRegion="polite"
+        <MotionView
+          trigger={message}
+          compact
           pointerEvents="none"
           style={{
             position: "absolute",
@@ -105,10 +123,12 @@ function Routes() {
             backgroundColor: c.ink,
           }}
         >
-          <Txt color={c.onInk} size={13}>
-            {message}
-          </Txt>
-        </View>
+          <View accessibilityLiveRegion="polite" pointerEvents="none">
+            <Txt color={c.onInk} size={13}>
+              {message}
+            </Txt>
+          </View>
+        </MotionView>
       )}
     </KeyboardAvoidingView>
   );
@@ -124,11 +144,15 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <PreferencesProvider>
-        <StoreProvider>
-          <StudyProvider>
-            <Routes />
-          </StudyProvider>
-        </StoreProvider>
+        <MotionProvider>
+          <AuthProvider>
+            <StoreProvider>
+              <StudyProvider>
+                <Routes />
+              </StudyProvider>
+            </StoreProvider>
+          </AuthProvider>
+        </MotionProvider>
       </PreferencesProvider>
     </SafeAreaProvider>
   );

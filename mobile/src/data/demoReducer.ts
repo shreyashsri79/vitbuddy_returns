@@ -1,4 +1,3 @@
-import { cartTotal } from "../lib/domain";
 import {
   courses,
   listings,
@@ -6,14 +5,12 @@ import {
   posts,
   profile,
   trips,
-  vendors,
 } from "./fixtures";
 import {
   Listing,
   LocalState,
   LostItem,
   MenuItem,
-  Order,
   Post,
   Profile,
   Trip,
@@ -76,85 +73,52 @@ export type Action =
 export function reducer(state: LocalState, action: Action): LocalState {
   switch (action.type) {
     case "hydrate":
-      return action.state;
+      return {
+        ...action.state,
+        profile: {
+          ...action.state.profile,
+          residence_type:
+            action.state.profile.residence_type === "day_scholar"
+              ? "day_scholar"
+              : "hosteler",
+        },
+      };
     case "profile":
       return { ...state, profile: action.profile };
     case "clearCart":
       return { ...state, cart: [] };
     case "cart": {
       if (
-        !action.item.is_available ||
-        !vendors.find((v) => v.id === action.item.vendor_id)?.is_open
+        !Number.isSafeInteger(action.delta) ||
+        action.delta === 0 ||
+        !Number.isSafeInteger(action.item.price_paise) ||
+        action.item.price_paise < 0 ||
+        (action.delta > 0 && !action.item.is_available)
       )
         return state;
-      if (
-        state.cart.length &&
-        state.cart[0].vendor_id !== action.item.vendor_id
-      )
-        return state;
-      const current = state.cart.find((x) => x.id === action.item.id);
-      const quantity = Math.min(20, (current?.quantity ?? 0) + action.delta);
-      const cart = state.cart.filter((x) => x.id !== action.item.id);
-      if (quantity > 0) cart.push({ ...action.item, quantity });
+      const index = state.cart.findIndex(
+        (line) =>
+          line.id === action.item.id &&
+          line.vendor_id === action.item.vendor_id,
+      );
+      const current = index >= 0 ? state.cart[index] : undefined;
+      const quantity = Math.max(
+        0,
+        Math.min(20, (current?.quantity ?? 0) + action.delta),
+      );
+      if (quantity === (current?.quantity ?? 0)) return state;
+      const cart = [...state.cart];
+      if (!quantity) cart.splice(index, 1);
+      else if (index >= 0) cart[index] = { ...current!, quantity };
+      else cart.push({ ...action.item, quantity });
       return { ...state, cart };
     }
-    case "checkout": {
-      if (!state.cart.length) return state;
-      const vendor = vendors.find((v) => v.id === state.cart[0].vendor_id);
-      if (!vendor?.is_open || state.cart.some((l) => !l.is_available))
-        return state;
-      const order: Order = {
-        id: action.id,
-        short_code: `FD-${String(state.orders.length + 4821)}`,
-        vendor_name: vendor.name,
-        status: "placed",
-        total_paise: cartTotal(state.cart),
-        created_at: action.now,
-        items: state.cart.map((l) => ({
-          name_snapshot: l.name,
-          price_paise: l.price_paise,
-          quantity: l.quantity,
-        })),
-      };
-      return { ...state, cart: [], orders: [order, ...state.orders] };
-    }
-    case "tick": {
-      let changed = false;
-      const orders = state.orders.map((o) => {
-        if (["cancelled", "completed", "ready"].includes(o.status)) return o;
-        const seconds = (action.now - Date.parse(o.created_at)) / 1000;
-        const status =
-          seconds >= 30
-            ? "ready"
-            : seconds >= 16
-              ? "preparing"
-              : seconds >= 7
-                ? "accepted"
-                : "placed";
-        if (status === o.status) return o;
-        changed = true;
-        return { ...o, status } as Order;
-      });
-      return changed ? { ...state, orders } : state;
-    }
+    // The shared cart is a planning list; checkout remains unavailable.
+    case "checkout":
+    case "tick":
     case "cancelOrder":
-      return {
-        ...state,
-        orders: state.orders.map((o) =>
-          o.id === action.id && ["placed", "accepted"].includes(o.status)
-            ? { ...o, status: "cancelled" }
-            : o,
-        ),
-      };
     case "completeOrder":
-      return {
-        ...state,
-        orders: state.orders.map((o) =>
-          o.id === action.id && o.status === "ready"
-            ? { ...o, status: "completed" }
-            : o,
-        ),
-      };
+      return state;
     case "vote":
       return {
         ...state,

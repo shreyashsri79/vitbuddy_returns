@@ -1,3 +1,5 @@
+import { useAuth } from "../auth/provider";
+import { AccountSummary } from "../auth/AccountSummary";
 import { router } from "expo-router";
 import { ArrowRight, Bell, Check, MapPin, QrCode } from "lucide-react-native";
 import { useEffect, useState } from "react";
@@ -164,6 +166,10 @@ export function LostFound() {
   );
 }
 export function Profile() {
+  const { account } = useAuth();
+  return account ? <AccountSummary /> : <DemoProfile />;
+}
+function DemoProfile() {
   const { colors: c } = useTheme();
   const { state, dispatch, toast } = useStore();
   const [profile, setProfile] = useState(state.profile);
@@ -172,21 +178,39 @@ export function Profile() {
   const save = () => {
     if (
       !profile.full_name.trim() ||
-      !profile.hostel_block.trim() ||
-      !profile.room_no.trim()
+      (profile.residence_type === "hosteler" &&
+        (!profile.hostel_block.trim() || !profile.room_no.trim()))
     ) {
-      setError("Add your name, hostel block, and room number.");
+      setError(
+        profile.residence_type === "day_scholar"
+          ? "Add your name."
+          : "Add your name, hostel block, and room number.",
+      );
       return;
     }
     dispatch({
       type: "profile",
-      profile: { ...profile, full_name: profile.full_name.trim() },
+      profile: {
+        ...profile,
+        full_name: profile.full_name.trim(),
+        hostel_block:
+          profile.residence_type === "hosteler"
+            ? profile.hostel_block.trim()
+            : "",
+        room_no:
+          profile.residence_type === "hosteler" ? profile.room_no.trim() : "",
+      },
     });
     setError("");
     toast("Your demo profile is saved.");
   };
   return (
     <>
+      <Button
+        label="Sign in with Google"
+        variant="secondary"
+        onPress={() => router.push("/login")}
+      />
       <Row>
         <Avatar name={profile.full_name || "You"} size={70} color={c.peach} />
         <View style={{ flex: 1 }}>
@@ -209,24 +233,47 @@ export function Profile() {
           value={profile.branch}
           onChangeText={(branch) => setProfile({ ...profile, branch })}
         />
-        <Row>
-          <View style={{ flex: 1 }}>
-            <Field
-              label="Hostel block"
-              value={profile.hostel_block}
-              onChangeText={(hostel_block) =>
-                setProfile({ ...profile, hostel_block })
-              }
-            />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Field
-              label="Room number"
-              value={profile.room_no}
-              onChangeText={(room_no) => setProfile({ ...profile, room_no })}
-            />
-          </View>
-        </Row>
+        <Txt weight="bold">Campus life</Txt>
+        <Chips
+          options={["Hosteler", "Day scholar"]}
+          value={
+            profile.residence_type === "day_scholar"
+              ? "Day scholar"
+              : "Hosteler"
+          }
+          onChange={(value) => {
+            setProfile({
+              ...profile,
+              residence_type:
+                value === "Day scholar" ? "day_scholar" : "hosteler",
+            });
+            setError("");
+          }}
+        />
+        {profile.residence_type === "hosteler" && (
+          <>
+            <Row>
+              <View style={{ flex: 1 }}>
+                <Field
+                  label="Hostel block"
+                  value={profile.hostel_block}
+                  onChangeText={(hostel_block) =>
+                    setProfile({ ...profile, hostel_block })
+                  }
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Field
+                  label="Room number"
+                  value={profile.room_no}
+                  onChangeText={(room_no) =>
+                    setProfile({ ...profile, room_no })
+                  }
+                />
+              </View>
+            </Row>
+          </>
+        )}
         {!!error && <Txt color={c.red}>{error}</Txt>}
         <Button label="Save profile" icon={Check} onPress={save} />
       </Card>
@@ -351,7 +398,9 @@ export function CampusId() {
           </Txt>
         </View>
         <Txt color={c.onDark} size={12}>
-          {state.profile.hostel_block} · Room {state.profile.room_no}
+          {state.profile.residence_type === "day_scholar"
+            ? "Day scholar"
+            : `${state.profile.hostel_block} · Room ${state.profile.room_no}`}
         </Txt>
       </Card>
       <Txt color={c.muted} size={13}>
@@ -385,19 +434,6 @@ export function Notifications() {
           </View>
         </Row>
       </Card>
-      {state.orders
-        .filter((o) => o.status === "ready")
-        .map((o) => (
-          <Card key={o.id} onPress={() => openDetail("order", o.id)}>
-            <Tag>DEMO ORDER READY</Tag>
-            <Txt weight="heading" size={22}>
-              {o.vendor_name} is calling.
-            </Txt>
-            <Txt color={c.muted}>
-              {o.short_code} is ready for simulated pickup.
-            </Txt>
-          </Card>
-        ))}
       {state.registrations.map((id) => {
         const event = events.find((e) => e.id === id);
         return event ? (
@@ -530,7 +566,7 @@ export function About() {
         </Txt>
         <Txt color={c.green}>
           This local demo works without a server. Your profile, posts, saved
-          finds, attendance, and practice orders are stored on this device.
+          finds and attendance are stored on this device.
         </Txt>
       </Card>
       <Card>

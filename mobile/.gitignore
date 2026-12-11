@@ -43,3 +43,5 @@ yarn-error.*
 # Verification output
 /test-results/
 /playwright-report/
+
+/test-results-auth/

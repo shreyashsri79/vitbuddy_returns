@@ -1,4 +1,5 @@
-import { Pressable, ScrollView } from "react-native";
+import { MotionPressable as Pressable } from "./motion";
+import { ScrollView } from "react-native";
 import { ServiceGlyph, Glyph } from "./illustrations";
 import { campusParts } from "../lib/domain";
 import Svg, { Circle, Line, Path, Rect } from "react-native-svg";
@@ -43,7 +44,7 @@ export function DestinationNav({
             borderColor: value === item.label ? c.ink : "transparent",
           })}
         >
-          <ServiceGlyph kind={item.glyph} size={48} />
+          <ServiceGlyph kind={item.glyph} size={58} />
           <Txt
             size={12}
             weight={value === item.label ? "bold" : "medium"}

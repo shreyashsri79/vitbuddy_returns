@@ -6,18 +6,24 @@ import (
 	"encoding/base64"
 	"fmt"
 	"log/slog"
+	"net/url"
+	"strings"
 
 	"github.com/kelseyhightower/envconfig"
 )
 
 // Config is loaded from CC_-prefixed env vars (spec agent-assist/03 §2).
 type Config struct {
+	GeminiAPIKey          string   `envconfig:"GEMINI_API_KEY"`
+	GeminiModel           string   `envconfig:"GEMINI_MODEL" default:"gemini-3.1-flash-lite"`
+	TimetableScanDevToken string   `envconfig:"TIMETABLE_SCAN_DEV_TOKEN"`
 	Env                   string   `default:"dev"` // dev | staging | prod
 	Port                  int      `default:"8080"`
 	DatabaseURL           string   `envconfig:"DATABASE_URL" required:"true"`
 	JWTPrivateKey         string   `envconfig:"JWT_PRIVATE_KEY"` // base64 raw ed25519 seed (32 bytes)
 	JWTPublicKey          string   `envconfig:"JWT_PUBLIC_KEY"`  // base64 raw ed25519 public key
 	AllowedEmailDomains   []string `envconfig:"ALLOWED_EMAIL_DOMAINS" default:"vitbhopal.ac.in"`
+	GoogleClientIDs       []string `envconfig:"GOOGLE_CLIENT_IDS"`
 	RegNoPattern          string   `envconfig:"REG_NO_PATTERN" default:"^[0-9]{2}[A-Z]{3}[0-9]{5}$"`
 	OTPBypass             bool     `envconfig:"OTP_BYPASS" default:"false"` // dev: any OTP code accepted (spec 02 §1.4)
 	RazorpayKeyID         string   `envconfig:"RAZORPAY_KEY_ID" default:"rzp_test_dev"`
@@ -54,6 +60,23 @@ func Load() (*Config, error) {
 		return nil, fmt.Errorf("config: %w", err)
 	}
 
+	if cfg.TimetableScanDevToken != "" && (cfg.Env != "dev" || len(cfg.TimetableScanDevToken) < 32) {
+		return nil, fmt.Errorf("config: timetable scan dev token requires dev mode and at least 32 characters")
+	}
+
+	for _, id := range cfg.GoogleClientIDs {
+		if !strings.HasSuffix(id, ".apps.googleusercontent.com") {
+			return nil, fmt.Errorf("config: CC_GOOGLE_CLIENT_IDS must contain Google OAuth client IDs")
+		}
+	}
+	if cfg.Env != "dev" && len(cfg.GoogleClientIDs) > 0 {
+		for _, origin := range cfg.CORSAllowedOrigins {
+			parsed, err := url.Parse(origin)
+			if err != nil || strings.Contains(origin, "*") || parsed.Scheme != "https" || parsed.Host == "" {
+				return nil, fmt.Errorf("config: Google browser sign-in requires explicit HTTPS CC_CORS_ALLOWED_ORIGINS outside dev")
+			}
+		}
+	}
 	switch {
 	case cfg.JWTPrivateKey != "":
 		seed, err := base64.StdEncoding.DecodeString(cfg.JWTPrivateKey)

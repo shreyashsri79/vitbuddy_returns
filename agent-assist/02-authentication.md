@@ -189,3 +189,14 @@ CCOV1|<order_id>|<base64url(Ed25519 signature over "order:v1:"+order_id+":"+tota
 | Refresh with revoked token | 401 + revoke user's entire token family |
 | OTP 6th attempt | 429 `RATE_LIMITED`, code dead |
 | Login while `pending_verification` | 403 `FORBIDDEN` `{"reason":"verify_email"}` |
+
+
+## 8. Google Workspace sign-in — user-directed revision, 2026-10-22
+
+This section supersedes conflicting student onboarding rules in §1 for the Expo client. Existing legacy endpoints remain compatible. Use `POST /auth/google` (04 §1.9) with an ID token from Google Identity Services on web or a native Google sign-in SDK. Verify the signature, expected audience, allowed Google issuer, expiry, non-empty subject, `email_verified=true`, exact email domain and exact `hd=vitbhopal.ac.in` on the server. Persist only Google subject, name, email and HTTPS photo URL, never provider access/refresh/ID tokens.
+
+Per the user's university email convention, extract registration from the final dotted local-part suffix and validate the configured registration regex. Never parse a person's name from the email. An explicit registration may only be used when the convention does not produce a valid registration. Google `name`, email and photo populate basic identity; hostel, room, branch, school, mess and semester are confirmed by the student using `/me/profile`.
+
+Provision Google accounts, wallets and active gate credentials in one transaction, locking the subject/email and the user row. Unique subject/email/registration constraints arbitrate concurrency; retries preserve the user and gate credential. Active email accounts may be linked only to an unbound subject; pending accounts discard any unverified password and registration in favor of the verified owner. Bans/deletions are never reversed by sign-in. Return existing token/provisioning contracts and updated Google identity.
+
+Web stores refresh tokens only in an HttpOnly cookie, validates browser Origins on cookie operations, and keeps access/provisioning tokens in memory. Native stores refresh/gate credentials in SecureStore. Use single-flight rotation; server rotation uses a refresh row `FOR UPDATE`, revokes old tokens atomically, preserves the device and detects reuse. Auth errors use the existing envelope; logs never contain provider credentials or tokens. Google Cloud configuration and platform setup are documented in `agent-assist/09-google-sign-in-setup.md`.

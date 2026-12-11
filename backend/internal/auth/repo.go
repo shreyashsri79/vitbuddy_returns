@@ -7,6 +7,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"vitbuddy/backend/internal/db"
 )
 
 var errNotFound = errors.New("not found")
@@ -17,12 +18,12 @@ type Repo struct {
 
 func NewRepo(pool *pgxpool.Pool) *Repo { return &Repo{pool: pool} }
 
-const userCols = `id::text, email::text, phone, password_hash, full_name, is_student, reg_no, status::text, banned_until`
+const userCols = `id::text, email::text, phone, password_hash, full_name, is_student, reg_no, status::text, banned_until, google_sub, google_avatar_url`
 
 func scanUser(row pgx.Row) (*User, error) {
 	var u User
 	if err := row.Scan(&u.ID, &u.Email, &u.Phone, &u.PasswordHash, &u.FullName,
-		&u.IsStudent, &u.RegNo, &u.Status, &u.BannedUntil); err != nil {
+		&u.IsStudent, &u.RegNo, &u.Status, &u.BannedUntil, &u.GoogleSub, &u.GoogleAvatarURL); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, errNotFound
 		}
@@ -219,9 +220,21 @@ func (r *Repo) RotateRefresh(ctx context.Context, oldID, newID string) error {
 }
 
 func (r *Repo) RevokeRefreshByHash(ctx context.Context, tokenHash string) error {
-	_, err := r.pool.Exec(ctx,
-		`UPDATE refresh_tokens SET revoked_at = now() WHERE token_hash = $1 AND revoked_at IS NULL`, tokenHash)
-	return err
+	return db.WithTx(ctx, r.pool, func(tx pgx.Tx) error {
+		var id, deviceID string
+		err := tx.QueryRow(ctx, `SELECT id::text,device_id::text FROM refresh_tokens WHERE token_hash=$1 FOR UPDATE`, tokenHash).Scan(&id, &deviceID)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		if _, err = tx.Exec(ctx, `UPDATE refresh_tokens SET revoked_at=COALESCE(revoked_at,now()) WHERE id=$1::uuid`, id); err != nil {
+			return err
+		}
+		_, err = tx.Exec(ctx, `UPDATE user_devices SET fcm_token=NULL WHERE id=$1::uuid`, deviceID)
+		return err
+	})
 }
 
 func (r *Repo) RevokeAllRefresh(ctx context.Context, userID string) error {
@@ -297,7 +310,12 @@ func (r *Repo) ProfileFor(ctx context.Context, userID string) (*Profile, error) 
 }
 
 func (r *Repo) UpsertProfile(ctx context.Context, userID string, p Profile) error {
-	_, err := r.pool.Exec(ctx, `
+	return db.WithTx(ctx, r.pool, func(tx pgx.Tx) error {
+		var locked string
+		if err := tx.QueryRow(ctx, `SELECT id::text FROM users WHERE id=$1::uuid FOR UPDATE`, userID).Scan(&locked); err != nil {
+			return err
+		}
+		_, err := tx.Exec(ctx, `
 		INSERT INTO student_profiles
 		  (user_id, hostel_block, room_no, branch, school, mess_type, mess_caterer, semester_index, avatar_key)
 		VALUES ($1::uuid, $2, $3, $4, $5, $6::mess_type, $7, $8, $9)
@@ -307,9 +325,10 @@ func (r *Repo) UpsertProfile(ctx context.Context, userID string, p Profile) erro
 		  mess_type = EXCLUDED.mess_type, mess_caterer = EXCLUDED.mess_caterer,
 		  semester_index = EXCLUDED.semester_index, avatar_key = EXCLUDED.avatar_key,
 		  updated_at = now()`,
-		userID, p.HostelBlock, p.RoomNo, p.Branch, p.School, p.MessType, p.MessCaterer,
-		p.SemesterIndex, p.AvatarKey)
-	return err
+			userID, p.HostelBlock, p.RoomNo, p.Branch, p.School, p.MessType, p.MessCaterer,
+			p.SemesterIndex, p.AvatarKey)
+		return err
+	})
 }
 
 func (r *Repo) UpdatePassword(ctx context.Context, userID, hash string) error {

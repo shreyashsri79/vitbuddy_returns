@@ -14,6 +14,7 @@ export const profile: Profile = {
   full_name: "Shreyash",
   reg_no: "22BCE10045",
   email: "demo@vitbhopal.ac.in",
+  residence_type: "hosteler",
   hostel_block: "Block 1",
   room_no: "304",
   branch: "Computer Science",

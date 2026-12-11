@@ -19,9 +19,16 @@ export default defineConfig({
   webServer: process.env.PREVIEW_URL
     ? undefined
     : {
-        command: "npx expo start --web --port 8081",
+        command:
+          "npx expo start --web --port 8081 --max-workers 2 --clear --no-dev",
         url: "http://localhost:8081",
         reuseExistingServer: !process.env.CI,
         timeout: 120000,
+        env: {
+          EXPO_NO_DOTENV: "1",
+          EXPO_PUBLIC_AUTH_MODE: "demo",
+          EXPO_PUBLIC_API_URL: "",
+          EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: "",
+        },
       },
 });

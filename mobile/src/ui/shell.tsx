@@ -1,4 +1,10 @@
-import { router, usePathname } from "expo-router";
+import { useAuth } from "../auth/provider";
+import {
+  MotionView,
+  SlidingPill,
+  MotionPressable as Pressable,
+} from "./motion";
+import { router, useGlobalSearchParams, usePathname } from "expo-router";
 import { BlurTargetView } from "expo-blur";
 import {
   Asterisk,
@@ -10,12 +16,11 @@ import {
   Home,
   Palette,
   Search,
-  ShoppingBag,
   Users,
   Utensils,
 } from "lucide-react-native";
-import React, { useRef } from "react";
-import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
+import React, { useRef, useState } from "react";
+import { ScrollView, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useStore } from "../data/store";
 import { Avatar, Row, Txt } from "./primitives";
@@ -26,7 +31,7 @@ const tabs = [
   { path: "/", label: "Today", icon: Home },
   { path: "/campus", label: "Campus", icon: Users },
   { path: "/study", label: "Study", icon: GraduationCap },
-  { path: "/food", label: "Food & hostel", icon: Utensils },
+  { path: "/food", label: "Food", icon: Utensils },
 ] as const;
 export const openDetail = (kind: string, id?: string) =>
   router.push({ pathname: "/detail", params: { kind, ...(id ? { id } : {}) } });
@@ -58,6 +63,8 @@ export function Brand({
 }
 export function HeaderActions({ light = false }: { light?: boolean }) {
   const { state } = useStore();
+  const { account } = useAuth();
+  const accountName = account?.user.full_name ?? state.profile.full_name;
   const { colors: c } = useTheme();
   const { t } = useLanguage();
   return (
@@ -116,7 +123,12 @@ export function HeaderActions({ light = false }: { light?: boolean }) {
           justifyContent: "center",
         }}
       >
-        <Avatar name={state.profile.full_name} size={34} color={c.lilac} />
+        <Avatar
+          name={accountName}
+          uri={account?.user.avatar_url}
+          size={34}
+          color={c.lilac}
+        />
       </Pressable>
     </Row>
   );
@@ -125,11 +137,18 @@ export function Shell({ children }: React.PropsWithChildren) {
   const { width } = useWindowDimensions();
   const desktop = width >= 1000;
   const pathname = usePathname();
+  const { tab: workspace } = useGlobalSearchParams<{ tab?: string }>();
+  const [navLayouts, setNavLayouts] = useState<
+    Record<string, { x: number; width: number }>
+  >({});
+  const activeLayout = navLayouts[pathname];
   const insets = useSafeAreaInsets();
   const theme = useTheme(),
     c = theme.colors;
   const { t, rtl } = useLanguage();
   const { state } = useStore();
+  const { account } = useAuth();
+  const accountName = account?.user.full_name ?? state.profile.full_name;
   const target = useRef<React.ComponentRef<typeof View> | null>(null);
   const nav = (bottom: boolean) =>
     tabs.map((tab) => {
@@ -137,6 +156,19 @@ export function Shell({ children }: React.PropsWithChildren) {
       return (
         <Pressable
           key={tab.path}
+          onLayout={
+            bottom
+              ? (event) => {
+                  const { x, width: itemWidth } = event.nativeEvent.layout;
+                  setNavLayouts((current) =>
+                    current[tab.path]?.x === x &&
+                    current[tab.path]?.width === itemWidth
+                      ? current
+                      : { ...current, [tab.path]: { x, width: itemWidth } },
+                  );
+                }
+              : undefined
+          }
           accessibilityRole="tab"
           accessibilityLabel={t(tab.label)}
           accessibilityState={{ selected }}
@@ -152,18 +184,19 @@ export function Shell({ children }: React.PropsWithChildren) {
             borderRadius: bottom ? 30 : 16,
             alignItems: "center",
             justifyContent: bottom ? "center" : "flex-start",
-            backgroundColor: selected
-              ? bottom
-                ? theme.dark
-                  ? "#ffffff22"
-                  : "#ffffff80"
-                : `${c.peach}bb`
-              : pressed
-                ? `${c.surface}55`
-                : "transparent",
+            backgroundColor:
+              selected && (!bottom || !activeLayout)
+                ? bottom
+                  ? theme.dark
+                    ? "#ffffff22"
+                    : "#ffffff80"
+                  : `${c.peach}bb`
+                : pressed
+                  ? `${c.surface}55`
+                  : "transparent",
             borderWidth: bottom ? 1 : 0,
             borderColor:
-              selected && bottom
+              selected && bottom && !activeLayout
                 ? theme.dark
                   ? "#ffffff38"
                   : "#ffffffcc"
@@ -235,7 +268,6 @@ export function Shell({ children }: React.PropsWithChildren) {
                 icon: GraduationCap,
               },
               { label: "Lost & found", kind: "lost", icon: Compass },
-              { label: "My orders", kind: "orders", icon: ShoppingBag },
               { label: "Study resources", kind: "resources", icon: BookOpen },
               { label: "Notifications", kind: "notifications", icon: Bell },
               {
@@ -275,10 +307,10 @@ export function Shell({ children }: React.PropsWithChildren) {
             onPress={() => openDetail("profile")}
           >
             <Row>
-              <Avatar name={state.profile.full_name} />
+              <Avatar name={accountName} uri={account?.user.avatar_url} />
               <View style={{ flex: 1 }}>
                 <Txt size={13} weight="bold" translate={false}>
-                  {state.profile.full_name}
+                  {accountName}
                 </Txt>
                 <Txt size={11} color={c.muted}>
                   Local demo · On this device
@@ -289,7 +321,10 @@ export function Shell({ children }: React.PropsWithChildren) {
         </GlassSurface>
       )}
       <View style={{ flex: 1 }}>
-        <BlurTargetView ref={target} style={{ flex: 1, paddingTop: insets.top }}>
+        <BlurTargetView
+          ref={target}
+          style={{ flex: 1, paddingTop: insets.top }}
+        >
           <Atmosphere />
           {
             <View
@@ -320,7 +355,13 @@ export function Shell({ children }: React.PropsWithChildren) {
             </View>
           }
           <AmbientContext.Provider value={true}>
-            {children}
+            <MotionView
+              testID="route-content"
+              trigger={`${pathname}:${workspace ?? ""}`}
+              style={{ flex: 1 }}
+            >
+              {children}
+            </MotionView>
           </AmbientContext.Provider>
         </BlurTargetView>
         {!desktop && (
@@ -337,6 +378,13 @@ export function Shell({ children }: React.PropsWithChildren) {
             <View style={{ width: "100%", maxWidth: 500 }}>
               <GlassSurface target={target} radius={40}>
                 <View style={{ flexDirection: "row", padding: 6, gap: 2 }}>
+                  {activeLayout && (
+                    <SlidingPill
+                      x={activeLayout.x}
+                      width={activeLayout.width}
+                      dark={theme.dark}
+                    />
+                  )}
                   {nav(true)}
                 </View>
               </GlassSurface>

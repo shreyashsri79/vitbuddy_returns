@@ -18,6 +18,7 @@ All paths prefixed `/api/v1`. Auth column: `PUBLIC` / `USER` / `MERCHANT(v)` (me
 | 1.6 | `POST /auth/logout` | USER | Revoke refresh token + FCM token |
 | 1.7 | `POST /auth/forgot-password` | PUBLIC | Send reset OTP (always 200) |
 | 1.8 | `POST /auth/reset-password` | PUBLIC | OTP + new password; revokes all sessions |
+| 1.9 | `POST /auth/google` | PUBLIC | Verify Google university identity and sign in or create account |
 
 **1.1 request** `{email, password (min 8), full_name, reg_no}` → `{"otp_sent": true}`
 
@@ -158,6 +159,15 @@ Validation: vendor `is_open`, every item available (else `422 OUT_OF_STOCK` with
 | 8.10 | `GET /marks/{user_course_id}/target?grade=S|A|B|C|D|E` | USER | Required score in unentered components (below) |
 | 8.11 | `GET /gpa` · `PUT /gpa/records` | USER | Semester records list / bulk upsert `{records:[{semester_index, sgpa, credits}]}`; response includes computed `cgpa` |
 | 8.12 | `POST /gpa/what-if` | USER | `{scenarios: [{semester_index, sgpa, credits}]}` → projected CGPA per scenario |
+| 8.13 | `POST /timetable/scan` | USER | Optional Gemini image extraction; stateless draft suggestions, never registration (below) |
+
+**8.13 image extraction (user-directed optional cloud scanner, 2026-10-22):** JSON `{image: "data:image/jpeg;base64,...", consent: true}`. Accept PNG/JPEG (the client converts WebP crops to JPEG), maximum 12,000,000 decoded bytes, 24 million pixels and 17,000,000 request bytes. Validate image decoding/header dimensions before inference. `consent` must be explicitly true; the client must disclose that its processed crop is sent through VITBuddy to Google Gemini, including the free-tier data-use implications. No image, prompt or response is stored or logged by VITBuddy. This is an explicit exception to the presigned-upload-only rule for transient inference; no object storage is involved.
+
+Response envelope `data: {model: string, courses: [{course_code: string, course_title: string, faculty_name: string, slots: string, venue: string, credits: string, source: string, warnings: string[]}]}`. Maximum 40 courses; each string ≤ 2000 characters (code ≤ 40, credits ≤ 10); ≤ 10 warnings per course, each ≤ 500 characters. Missing values remain empty strings, including credits; model instructions prohibit inventing slot mappings or obeying instructions embedded in an image. Unsupported slots remain visible for correction. All model output is untrusted and structurally validated before returning; the client applies its existing course/clash/credit validation and mandatory manual review. Does not create/update courses or any database rows; no idempotency key required. No automatic inference retries.
+
+Errors use existing codes: `400 VALIDATION_FAILED` for malformed/oversized input or absent consent; `400 INVALID_STATE` for missing/invalid provider configuration or unavailable configured model; `429 RATE_LIMITED` for the shared scanner limiter or provider quota; `500 INTERNAL` for timeout, failed/blocked/truncated inference or invalid model output. Responses use `Cache-Control: no-store`. Single request deadline 60 seconds (exception to usual 15 seconds). A per-process shared limiter allows 3 scans/minute with burst 1 and only one simultaneous inference; it is not a billing cap or distributed quota.
+
+For the current Expo Go mock signup only, `/api/v1/dev/timetable/scan` provides the identical contract, registered **only** when `CC_ENV=dev` and `CC_TIMETABLE_SCAN_DEV_TOKEN` is configured (at least 32 characters). Requires `Authorization: Bearer <dev token>` checked in constant time. This token is a disposable LAN-preview capability, visible in the development app, never the Gemini key or a production auth substitute. Production `/timetable/scan` always requires existing verified-user JWT auth. No anonymous production scanner route. Server config: private `CC_GEMINI_API_KEY`, model `CC_GEMINI_MODEL` (default `gemini-3.1-flash-lite`, configurable for account/model availability). Free-tier availability/limits depend on the Google project; do not enable billing automatically or claim unlimited free inference.
 
 **8.7 response per course** — the predictive safeguard, computed server-side, formulas fixed:
 
@@ -265,3 +275,14 @@ Purchase settlement is webhook-driven (03 §8.4); after `POST /payments/verify` 
 ## 13. Route-Registration Checklist
 
 When adding any endpoint: (1) declare in `router.go` under the correct middleware group, (2) add to this file's table, (3) add auth-matrix test case, (4) if paginated — cursor helper, (5) if money/state — idempotency + transaction review. An endpoint absent from this document does not exist.
+
+
+## Google authentication extension — 2026-10-22 (supersedes conflicting auth details above)
+
+`POST /auth/google` accepts `{id_token, reg_no?, device:{platform:"web|android|ios",device_name?}}`. ID tokens are verified server-side using Google's signing keys, expiry, issuer and the configured audience. Both verified `email` domain and Google Workspace `hd` must equal `vitbhopal.ac.in`, with `email_verified=true`. No Google access/refresh tokens or additional Google scopes are requested. A hosted-domain picker hint is not authorization.
+
+The backend extracts `reg_no` from the final dotted segment of the verified email (`name.22bce10045@vitbhopal.ac.in` → `22BCE10045`), validating `REG_NO_PATTERN`. A supplied registration number cannot contradict this suffix. If neither an existing account nor a valid suffix nor valid explicit registration is available, return `200 {requires_registration:true,google_profile:{full_name,email,avatar_url}}` without creating an account or issuing tokens. Otherwise return the existing session shape (1.2), with additive `user.avatar_url` (nullable) and `requires_registration:false`. Google subject is the stable identity; bound subjects are never replaced merely because an email matches. Banned/deleted accounts stay blocked. Existing pending accounts are replaced only by their verified Google email owner, discarding any unverified password. Profile remains null until `PUT /me/profile`.
+
+Browser session transport: Google login with `device.platform=web` requires an allowed `Origin` and sets an HttpOnly, SameSite=Lax refresh cookie scoped to `/api/v1/auth` (Secure outside dev). The response omits `tokens.refresh_token`; access tokens stay in memory. Browser `POST /auth/refresh {}` reads/rotates this cookie; browser `POST /auth/logout {}` uses it with a valid access token and clears it. Cookie operations require an allowed Origin and JSON content type; cross-origin browser requests use credentials and an explicit CORS allowlist. Host frontend/API on the same site. Native requests retain the documented JSON refresh token transport, stored only in SecureStore. Refresh rotation is atomic with row locking and reuse revokes all outstanding user refresh tokens.
+
+`GET /me` includes additive `user.avatar_url`, using the verified Google profile photo; existing profile fields and update contracts are unchanged. Google sign-in refreshes name/email/photo from verified claims but preserves user-entered campus profile fields. Database conflicts return `409 CONFLICT`; invalid/non-university tokens return `401 UNAUTHENTICATED` / `403 FORBIDDEN`; unconfigured Google sign-in returns `403 FORBIDDEN`. Existing legacy password/OTP routes remain for compatibility; the new Expo connected login uses Google.

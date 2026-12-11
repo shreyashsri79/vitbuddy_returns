@@ -43,6 +43,8 @@
 ### Frontend
 **2026-10-21 user-directed revision:** new frontend development uses Expo / React Native / TypeScript in `mobile/`. The existing Flutter client in `app/` is retained as a legacy reference. The Expo implementation, visual system, demo boundaries, and integration plan are defined in `08-expo-app-blueprint.md`; that document supersedes Flutter-specific choices below for `mobile/` only. API and database contracts remain unchanged.
 
+**2026-10-22 compatibility revision:** the user requested Expo SDK 57 to match their installed Expo Go 57.0.9. Use the SDK 57 dependency set in `mobile/package.json` and doc 08. The current phone preview uses mock signup in Expo Go; do not resume native builds or Android SDK downloads for this preview.
+
 | Concern | Choice |
 |---------|--------|
 | Framework | Flutter 3.22+, Dart 3.4+ |
@@ -149,6 +151,7 @@ Every 4xx/5xx response:
 - Client requests a presigned S3 PUT URL (`POST /api/v1/uploads/presign`), uploads directly to S3, then submits the returned `object_key` in the entity-creation request.
 - Server validates declared `content_type` ∈ {`image/jpeg`, `image/png`, `image/webp`, `application/pdf`} and `size_bytes` ≤ 25 MB (materials) / 5 MB (images).
 - The API server never proxies file bytes, **except** the paid-material sandbox stream (04 §10.8) which must be access-controlled per request.
+- User-directed exception (2026-10-22): the optional consent-gated timetable scanner (04 §8.13) forwards a bounded image crop transiently to Gemini for inference. It never stores the image or changes registration data.
 
 ---
 

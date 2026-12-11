@@ -60,21 +60,6 @@ export function StoreProvider({ children }: React.PropsWithChildren) {
         ),
       );
   }, [state, ready]);
-  useEffect(() => {
-    if (
-      !ready ||
-      !state.orders.some((o) =>
-        ["placed", "accepted", "preparing"].includes(o.status),
-      )
-    )
-      return;
-    dispatch({ type: "tick", now: Date.now() });
-    const timer = setInterval(
-      () => dispatch({ type: "tick", now: Date.now() }),
-      1000,
-    );
-    return () => clearInterval(timer);
-  }, [ready, state.orders]);
   useEffect(
     () => () => {
       if (toastTimer.current) clearTimeout(toastTimer.current);

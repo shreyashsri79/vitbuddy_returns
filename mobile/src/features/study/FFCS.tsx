@@ -151,6 +151,12 @@ export default function FFCS() {
           />
         )}
       </Row>
+      <Button
+        label="Scan timetable image"
+        icon={Upload}
+        variant="secondary"
+        onPress={() => openDetail("ffcs-scan")}
+      />
       <LineTabs
         options={
           wide

@@ -19,12 +19,15 @@ export default function Onboarding() {
   const { colors: c } = useTheme();
   const { state, dispatch } = useStore();
   const [step, setStep] = useState(0);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [reg, setReg] = useState("");
-  const [code, setCode] = useState("");
-  const [hostel, setHostel] = useState("Block 1");
-  const [room, setRoom] = useState("");
+  const [name, setName] = useState(state.profile.full_name);
+  const [email, setEmail] = useState(
+    `demo.${state.profile.reg_no.toLowerCase()}@vitbhopal.ac.in`,
+  );
+  const [reg, setReg] = useState(state.profile.reg_no);
+  const [code, setCode] = useState("123456");
+  const [residence, setResidence] = useState(state.profile.residence_type);
+  const [hostel, setHostel] = useState(state.profile.hostel_block);
+  const [room, setRoom] = useState(state.profile.room_no);
   const [error, setError] = useState("");
   function next() {
     setError("");
@@ -44,7 +47,7 @@ export default function Onboarding() {
       return;
     }
     if (step === 3) {
-      if (!room.trim()) {
+      if (residence === "hosteler" && !room.trim()) {
         setError("Add your room number to finish your demo profile.");
         return;
       }
@@ -55,8 +58,9 @@ export default function Onboarding() {
           full_name: name.trim(),
           email: email.trim().toLowerCase(),
           reg_no: reg.trim().toUpperCase(),
-          hostel_block: hostel,
-          room_no: room.trim(),
+          residence_type: residence,
+          hostel_block: residence === "hosteler" ? hostel : "",
+          room_no: residence === "hosteler" ? room.trim() : "",
         },
       });
       dispatch({ type: "onboard", value: true });
@@ -156,24 +160,41 @@ export default function Onboarding() {
                 </>
               ) : (
                 <>
-                  <Txt weight="bold">Your hostel</Txt>
+                  <Txt weight="bold">Campus life</Txt>
                   <Chips
-                    options={[
-                      "Block 1",
-                      "Block 2",
-                      "Block 3",
-                      "Block 4",
-                      "Girls hostel",
-                    ]}
-                    value={hostel}
-                    onChange={setHostel}
+                    options={["Hosteler", "Day scholar"]}
+                    value={
+                      residence === "day_scholar" ? "Day scholar" : "Hosteler"
+                    }
+                    onChange={(value) => {
+                      setResidence(
+                        value === "Day scholar" ? "day_scholar" : "hosteler",
+                      );
+                      setError("");
+                    }}
                   />
-                  <Field
-                    label="Room number"
-                    value={room}
-                    onChangeText={setRoom}
-                    placeholder="e.g. 304"
-                  />
+                  {residence === "hosteler" && (
+                    <>
+                      <Txt weight="bold">Your hostel</Txt>
+                      <Chips
+                        options={[
+                          "Block 1",
+                          "Block 2",
+                          "Block 3",
+                          "Block 4",
+                          "Girls hostel",
+                        ]}
+                        value={hostel}
+                        onChange={setHostel}
+                      />
+                      <Field
+                        label="Room number"
+                        value={room}
+                        onChangeText={setRoom}
+                        placeholder="e.g. 304"
+                      />
+                    </>
+                  )}
                 </>
               )}
             </Card>

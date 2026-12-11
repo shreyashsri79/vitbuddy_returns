@@ -1,5 +1,9 @@
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
+## Required Expo SDK
+
+Keep this project on Expo SDK 57 unless the user explicitly requests a version change. The `expo` dependency is pinned to `57.0.31` in `package.json` and `package-lock.json`; preserve that pin and SDK 57-compatible dependencies. Use `npm ci` for reproducible installs and `npx expo install --check` to verify compatibility. See `../agent-assist/08-expo-app-blueprint.md` for the compatibility decision.
+
 ## Expo has changed — do not trust your training data
 
 Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:

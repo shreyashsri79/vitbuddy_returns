@@ -27,7 +27,9 @@
       "expo-router",
       "expo-font",
       "expo-status-bar",
-      "expo-sharing"
+      "expo-sharing",
+      "expo-secure-store",
+      "expo-asset"
     ],
     "scheme": "vitbuddy"
   }

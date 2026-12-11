@@ -3,15 +3,17 @@ package auth
 import "time"
 
 type User struct {
-	ID           string
-	Email        string
-	Phone        *string
-	PasswordHash string
-	FullName     string
-	IsStudent    bool
-	RegNo        *string
-	Status       string
-	BannedUntil  *time.Time
+	ID              string
+	Email           string
+	Phone           *string
+	PasswordHash    string
+	FullName        string
+	GoogleSub       *string
+	GoogleAvatarURL *string
+	IsStudent       bool
+	RegNo           *string
+	Status          string
+	BannedUntil     *time.Time
 }
 
 type Profile struct {
@@ -28,17 +30,18 @@ type Profile struct {
 // ---- wire DTOs (spec agent-assist/04 §1) ----
 
 type UserDTO struct {
-	ID       string   `json:"id"`
-	Email    string   `json:"email"`
-	FullName string   `json:"full_name"`
-	RegNo    string   `json:"reg_no"`
-	Roles    []string `json:"roles"`
-	Status   string   `json:"status"`
+	ID        string   `json:"id"`
+	Email     string   `json:"email"`
+	FullName  string   `json:"full_name"`
+	AvatarURL *string  `json:"avatar_url"`
+	RegNo     string   `json:"reg_no"`
+	Roles     []string `json:"roles"`
+	Status    string   `json:"status"`
 }
 
 type TokensDTO struct {
 	AccessToken  string `json:"access_token"`
-	RefreshToken string `json:"refresh_token"`
+	RefreshToken string `json:"refresh_token,omitempty"`
 	ExpiresIn    int    `json:"expires_in"`
 }
 

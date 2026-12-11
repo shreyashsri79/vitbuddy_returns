@@ -13,7 +13,7 @@ import {
   TripDetail,
 } from "./CampusDetails";
 import CreateService from "./CreateService";
-import { CartDetail, OrderDetail, Orders, VendorDetail } from "./FoodDetails";
+import { CartDetail, OrderingUnavailable, VendorDetail } from "./FoodDetails";
 import {
   About,
   CampusId,
@@ -23,6 +23,7 @@ import {
   Notifications,
   Profile,
 } from "./ServiceDetails";
+import ScanTimetable from "./study/ScanTimetable";
 import Settings from "./Settings";
 import MaterialDetail from "./study/MaterialDetail";
 import UploadResource from "./study/UploadResource";
@@ -33,6 +34,7 @@ export default function Details() {
   const kind = params.kind ?? "";
   const id = params.id ?? "";
   const screens: Record<string, React.ReactNode> = {
+    "ffcs-scan": <ScanTimetable />,
     "study-material": <MaterialDetail id={id} />,
     "study-upload": <UploadResource category={id} />,
     "study-practice": <Practice id={id} />,
@@ -43,8 +45,8 @@ export default function Details() {
     "new-lost": <CreateService kind="lost" />,
     vendor: <VendorDetail id={id} />,
     cart: <CartDetail />,
-    order: <OrderDetail id={id} />,
-    orders: <Orders />,
+    order: <OrderingUnavailable />,
+    orders: <OrderingUnavailable />,
     event: <EventDetail id={id} />,
     post: <PostDetail id={id} />,
     compose: <Compose type={id} />,
@@ -61,7 +63,8 @@ export default function Details() {
     about: <About />,
   };
   const titles: Record<string, string> = {
-    vendor: "Pre-order",
+    "ffcs-scan": "Scan timetable",
+    vendor: "Campus menus",
     "new-listing": "List something",
     "new-trip": "Offer a ride share",
     "new-lost": "Report an item",
